@@ -2,18 +2,13 @@
 import Mathlib.Basic.Real.Basic
 
 /-!
-# Menu Pricing of Large Language Models
+# Module 01: Primitives
 
-Authors: Dirk Bergemann, Alessandro Bonatti, Alex Smolin.
-Version: March 10, 2026.
-Reference: arXiv:2502.07736v2.
+Bergemann, Bonatti and Smolin (2026).
+Menu Pricing of Large Language Models.
+arXiv:2502.07736v2.
 
-## Module 01: Primitives
-
-Source: Section 2.1, Task Environment, pp. 3–5.
-
-This module defines the primitive mathematical objects.
-Economic restrictions are introduced separately.
+Source: Section 2.1, pp. 3–5.
 -/
 
 namespace BBS2026
@@ -36,6 +31,10 @@ abbrev FineTuningClass (K : ℕ) := Fin K
 /-- BBS2026-P04/P05: Nonnegative token vectors. -/
 abbrev TokenVector (n : ℕ) :=
   {x : Fin n → ℝ // ∀ j, 0 ≤ x j}
+
+/-- Supporting construction: zero token vector. -/
+def zeroTokens (n : ℕ) : TokenVector n :=
+  ⟨fun _ => 0, fun _ => le_refl 0⟩
 
 /-- BBS2026-P06: Inference technology Ψ. -/
 abbrev InferenceTechnology (J : ℕ) :=
@@ -80,9 +79,11 @@ end
 end BBS2026
 
 -- Verification
+
 #check BBS2026.Task
 #check BBS2026.BuyerType
 #check BBS2026.InferenceAllocation
+#check BBS2026.zeroTokens
 #check BBS2026.gain
 
 #print axioms BBS2026.gain_eq
