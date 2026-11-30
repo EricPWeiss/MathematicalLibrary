@@ -2,13 +2,13 @@
 
 ## Scope and purpose
 
-Lean 4 formalization of mathematical and economic theory. Current priority: faithfully replicate Bergemann, Bonatti and Smolin, *Menu Pricing of Large Language Models*, arXiv:2502.07736v2 (2026), then develop a heterogeneous-provider duopoly extension informed by Johnson–Myatt (2006), Chade–Swinkels (2021), Jullien (2000), and Rochet–Stole (2003).
+The sole current objective is faithful Lean 4 replication of published mathematical and economic results, starting with Bergemann, Bonatti and Smolin, *Menu Pricing of Large Language Models*, arXiv:2502.07736v2 (2026). Recreate the authors' proofs as written, in their logical order and under their stated hypotheses. Alternative proofs, generalizations, weaker conditions, and duopoly extensions are deferred until the researcher explicitly authorizes a separate research task.
 
 ## Research integrity
 
 - REP: preserve published theorem statements, hypotheses, definitions, and the authors' proof strategy. Cite the paper version, result, page, and relevant equation or appendix passage in each module.
-- ALT: label alternative proofs of existing results separately. Do not silently substitute them for REP.
-- EXT: label genuinely new theorems, weaker hypotheses, and original economic models separately. Do not attribute them to the paper.
+- Do not develop alternative proofs (ALT), generalizations, or extensions (EXT) during replication. Preserve existing work of those kinds without importing it as a substitute for the authors' arguments. Record possible future directions only if explicitly requested.
+- Add auxiliary lemmas only as needed to formalize the authors' argument. Where the source omits a calculation or technical justification, supply the minimal faithful completion and label it as such. If the source has a gap or inconsistent assumptions, report it and obtain approval before making substantive repairs.
 - Explain any omitted technical arguments supplied by the formalization. Distinguish an author's stated assumption from an additional hypothesis, a derived condition, or an unresolved gap.
 - Do not silently strengthen assumptions, weaken conclusions, redefine economic primitives, or use inconsistent assumptions to prove a result. Obtain researcher approval for substantive changes to mathematical statements or proof strategy.
 - Do not claim novelty or source fidelity solely from successful Lean compilation.
@@ -32,4 +32,4 @@ Lean 4 formalization of mathematical and economic theory. Current priority: fait
 
 ## Current BBS priority
 
-Complete Lemma 3 using Appendix A's separate inference and fine-tuning unit-cost indices, separate homogeneous scaling, reduced scalar minimization, explicit optimal outputs and token allocations, cost formula, and the zero-degree fine-tuning case. The alternative joint-scaling proof is not a dependency of REP. Boundary regularity requirements must be explicit. After replication, prioritize results needed for duopoly rather than unrelated generalizations.
+Complete Lemma 3 using Appendix A's separate inference and fine-tuning unit-cost indices, separate homogeneous scaling, reduced scalar minimization, explicit optimal outputs and token allocations, cost formula, and the zero-degree fine-tuning case. The alternative joint-scaling proof is not a dependency of REP. Boundary regularity requirements must be explicit. Continue replicating the published results; do not begin any extension unless separately authorized.
