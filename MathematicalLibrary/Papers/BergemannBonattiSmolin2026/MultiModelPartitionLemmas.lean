@@ -116,10 +116,13 @@ theorem exists_orderedTaskPartition
     · ext x
       simp [I]
     · intro l
-      have hl : l = 0 := Subsingleton.elim _ _
+      have hl : l = 0 := by
+        apply Fin.ext
+        omega
       subst l
-      simpa only [I, Fin.sum_univ_one, intervalIntegral.integral_of_le huv]
-        using hsum.symm
+      change (∑ k : Fin 1, a k) = (∫ i in u..v, f i ∂taskMeasure) at hsum
+      rw [Fin.sum_univ_one, intervalIntegral.integral_of_le huv] at hsum
+      exact hsum.symm
   | succ n ih =>
     intro u v a huv ha hsum
     have hsplit : a 0 + (∑ l : Fin (n + 1), a l.succ) =
