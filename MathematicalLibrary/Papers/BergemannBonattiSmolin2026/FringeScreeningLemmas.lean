@@ -149,7 +149,7 @@ theorem buyerPayoff_type_integral (x y σ δ cF q : ℝ)
   have h1 := high x z hx hz.1 (le_of_eq hzq)
   have h2 := low z y (hx.trans hz.1) hz.2 (le_of_eq hzq.symm)
   have h3 := intervalIntegral.integral_add_adjacent_intervals
-    (hi.intervalIntegrable x z) (hi.intervalIntegrable z y)
+    (hi.intervalIntegrable (μ := volume) x z) (hi.intervalIntegrable (μ := volume) z y)
   linarith
 
 end
