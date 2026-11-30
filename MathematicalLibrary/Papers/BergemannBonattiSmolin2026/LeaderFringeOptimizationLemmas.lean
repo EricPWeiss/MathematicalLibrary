@@ -230,7 +230,7 @@ theorem mhr_sublinear_crossing (x y hx hy k p : ℝ)
   calc
     k * y ^ p = k * (r ^ p * x ^ p) := by rw [hpower]
     _ ≤ r * (k * x ^ p) := by
-      have h := mul_le_mul_of_nonneg_right hrp (mul_nonneg hk (Real.rpow_nonneg hxpos.le _))
+      have h := mul_le_mul_of_nonneg_right hrp (mul_nonneg hk (Real.rpow_nonneg hxpos.le p))
       nlinarith only [h]
     _ < r * (x - hx) := mul_lt_mul_of_pos_left hcross (zero_lt_one.trans_le hr)
     _ ≤ y - hy := by
