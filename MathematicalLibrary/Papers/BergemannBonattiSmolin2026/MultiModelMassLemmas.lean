@@ -174,9 +174,12 @@ theorem massPayoff_support (σ Q a b : ℝ) (hσ : ValidSigma σ)
   rw [Real.div_rpow hb ha.le] at hratio
   have hbnd := (div_le_iff₀ hpow).mp hratio
   have hscaled := mul_le_mul_of_nonneg_left hbnd hQ
-  rw [← Real.rpow_one_sub' ha.le (ne_of_gt (sub_pos.mpr hσ.2))] at hscaled ⊢
-  unfold massMarginal
-  convert hscaled using 1 <;> field_simp [ne_of_gt ha, ne_of_gt hden] <;> ring
+  have heq : Q * ((1 + (1 - σ) * (b / a - 1)) * a ^ (1 - σ)) =
+      Q * a ^ (1 - σ) + massMarginal σ Q a * (b - a) := by
+    rw [Real.rpow_one_sub' ha.le (ne_of_gt (sub_pos.mpr hσ.2))]
+    unfold massMarginal
+    field_simp [ne_of_gt ha, ne_of_gt hden] <;> ring
+  exact hscaled.trans_eq heq
 
 /-- REP-LEM02-M10: The equalized marginal gains certify the global
 maximum over feasible masses, including zero components of rivals. -/
@@ -212,7 +215,7 @@ theorem optimalTaskMass_payoff {L : ℕ} (σ M : ℝ) (Q : Fin L → ℝ)
   have hterm (l : Fin L) :
       Q l * optimalTaskMass σ M Q l ^ (1 - σ) =
         optimalTaskMass σ M Q l / (M / S) ^ σ := by
-    rw [← Real.rpow_one_sub' (optimalTaskMass_pos σ M Q hL hM hQ l).le
+    rw [Real.rpow_one_sub' (optimalTaskMass_pos σ M Q hL hM hQ l).le
       (ne_of_gt (sub_pos.mpr hσ.2)),
       optimalTaskMass_power σ M Q hσ.1 hL hM hQ l]
     change Q l * (optimalTaskMass σ M Q l / ((M / S) ^ σ * Q l)) = _
@@ -226,7 +229,7 @@ theorem optimalTaskMass_payoff {L : ℕ} (σ M : ℝ) (Q : Fin L → ℝ)
       rw [← Finset.sum_div, optimalTaskMass_sum σ M Q hL hQ]
     _ = M ^ (1 - σ) * S ^ σ := by
       rw [Real.div_rpow hM.le hS.le,
-        ← Real.rpow_one_sub' hM.le (ne_of_gt (sub_pos.mpr hσ.2))]
+        Real.rpow_one_sub' hM.le (ne_of_gt (sub_pos.mpr hσ.2))]
       field_simp [ne_of_gt (Real.rpow_pos_of_pos hM σ),
         ne_of_gt (Real.rpow_pos_of_pos hS σ)] <;> ring
 
