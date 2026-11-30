@@ -56,7 +56,7 @@ theorem modelSurplus_hasDerivAt (θ δ κ q : ℝ)
   have hc := (Real.hasDerivAt_rpow_const (x := q) (p := 1 / δ)
     (Or.inr hp)).const_mul κ
   have hv := (hasDerivAt_id q).const_mul θ
-  simpa only [modelSurplus, qualityCost, mul_one, id_eq] using hv.sub hc
+  simpa only [modelSurplus, qualityCost, Pi.sub_apply, mul_one, id_eq] using hv.sub hc
 
 /-- REP-PROP05-S04: Stationarity at the authors' quality. -/
 theorem efficientQuality_stationary (θ δ κ : ℝ)
@@ -125,9 +125,10 @@ theorem efficientQuality_maximizes (θ δ κ q : ℝ)
       rw [zero_mul, zero_div,
         Real.zero_rpow (ne_of_gt (div_pos hδ (sub_pos.mpr hd1)))]
     rw [hzero]
-    simpa [modelSurplus, qualityCost,
-      Real.zero_rpow (ne_of_gt (one_div_pos.mpr hδ))] using
-      neg_nonpos.mpr (mul_nonneg hκ.le (Real.rpow_nonneg hq (1 / δ)))
+    unfold modelSurplus qualityCost
+    rw [Real.zero_rpow (ne_of_gt (one_div_pos.mpr hδ))]
+    simp only [zero_mul, mul_zero, sub_zero, zero_sub]
+    exact neg_nonpos.mpr (mul_nonneg hκ.le (Real.rpow_nonneg hq (1 / δ)))
   · have h := efficientQuality_cost_support θ δ κ q hp hδ hd1 hκ hq
     unfold modelSurplus
     linarith
