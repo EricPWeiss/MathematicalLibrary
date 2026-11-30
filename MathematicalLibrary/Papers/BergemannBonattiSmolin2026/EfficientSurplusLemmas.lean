@@ -56,7 +56,7 @@ theorem modelSurplus_hasDerivAt (θ δ κ q : ℝ)
   have hc := (Real.hasDerivAt_rpow_const (x := q) (p := 1 / δ)
     (Or.inr hp)).const_mul κ
   have hv := (hasDerivAt_id q).const_mul θ
-  simpa only [modelSurplus, qualityCost, Pi.sub_apply, mul_one, id_eq] using hv.sub hc
+  simpa only [modelSurplus, qualityCost, mul_one, id_eq] using hv.fun_sub hc
 
 /-- REP-PROP05-S04: Stationarity at the authors' quality. -/
 theorem efficientQuality_stationary (θ δ κ : ℝ)
