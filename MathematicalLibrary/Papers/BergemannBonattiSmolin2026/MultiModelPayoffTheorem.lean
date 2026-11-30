@@ -85,7 +85,7 @@ theorem massSolution_nonnegativeQuality {L : ℕ}
     rcases eq_or_lt_of_le (hQ l) with hl | hl
     · have hzero := hl.symm
       rw [hzero, haZero l hzero, zero_mul, zero_div]
-    · rw [← Real.rpow_one_sub' (haPos l hl).le
+    · rw [Real.rpow_one_sub' (haPos l hl).le
         (ne_of_gt (sub_pos.mpr hσ.2)), hpower l]
       field_simp [ne_of_gt hd, ne_of_gt hl] <;> ring
   refine ⟨ha, haSum, ?_, ?_⟩
@@ -97,7 +97,7 @@ theorem massSolution_nonnegativeQuality {L : ℕ}
       _ = M / (M / S) ^ σ := by rw [← Finset.sum_div, haSum]
       _ = M ^ (1 - σ) * S ^ σ := by
         rw [Real.div_rpow hM.le hS.le,
-          ← Real.rpow_one_sub' hM.le (ne_of_gt (sub_pos.mpr hσ.2))]
+          Real.rpow_one_sub' hM.le (ne_of_gt (sub_pos.mpr hσ.2))]
         field_simp [ne_of_gt (Real.rpow_pos_of_pos hM σ),
           ne_of_gt (Real.rpow_pos_of_pos hS σ)] <;> ring
   · intro b hb hbSum
