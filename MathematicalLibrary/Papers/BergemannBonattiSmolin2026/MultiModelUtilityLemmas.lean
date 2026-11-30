@@ -96,10 +96,10 @@ theorem restrictedAllocation_support {J : ℕ} (w : BuyerType) (σ : ℝ)
   have hz : taskValue (restrictedBuyer w I) i = 0 := by
     rw [restrictedBuyer_taskValue]
     exact Set.indicator_of_notMem hi _
+  change normalizedWeight (restrictedBuyer w I) σ i * X.val j = 0
   unfold normalizedWeight
   rw [hz, Real.rpow_eq_pow,
     Real.zero_rpow (ne_of_gt (aggregationExponent_pos σ hσ)), zero_div, zero_mul]
-  rfl
 
 /-- REP-LEM02-L06: Equation (19) is the sum of the model-specific
 masked indirect utilities delivered by Proposition 2. -/
