@@ -20,19 +20,52 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "+MathematicalLibrary.Papers.BergemannBonattiSmolin2026.Propositions +MathematicalLibrary.Papers.BergemannBonattiSmolin2026.ModelCostTheorem +MathematicalLibrary.Papers.BergemannBonattiSmolin2026.MultiModelUtilityLemmas"
+          build-args: "+MathematicalLibrary.Papers.BergemannBonattiSmolin2026.Propositions +MathematicalLibrary.Papers.BergemannBonattiSmolin2026.ModelCostTheorem +MathematicalLibrary.Papers.BergemannBonattiSmolin2026.MultiModelUtilityLemmas +MathematicalLibrary.Papers.BergemannBonattiSmolin2026.EfficientAllocationPayoffLemmas"
       - name: Audit replication theorem dependencies
         shell: bash
         run: |
           set -euo pipefail
           dir=MathematicalLibrary/Papers/BergemannBonattiSmolin2026
-          for module in Propositions UnitCostLemmas UnitCostScalingLemmas ReducedCostLemmas ReducedCostSolutionLemmas OptimalTokenMixLemmas ModelCostTheorem MultiModelMassLemmas MultiModelPartitionLemmas MultiModelPayoffTheorem MultiModelUtilityLemmas; do
+          for module in Propositions UnitCostLemmas UnitCostScalingLemmas ReducedCostLemmas ReducedCostSolutionLemmas OptimalTokenMixLemmas ModelCostTheorem MultiModelMassLemmas MultiModelPartitionLemmas MultiModelPayoffTheorem MultiModelUtilityLemmas EfficientAllocationPayoffLemmas; do
             lake env lean "$dir/$module.lean" 2>&1 | tee "$RUNNER_TEMP/$module.audit"
           done
           python3 - <<'PY'
           import os, pathlib, re
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for module in ("Propositions", "UnitCostLemmas", "UnitCostScalingLemmas", "ReducedCostLemmas", "ReducedCostSolutionLemmas", "OptimalTokenMixLemmas", "ModelCostTheorem", "MultiModelMassLemmas", "MultiModelPartitionLemmas", "MultiModelPayoffTheorem", "MultiModelUtilityLemmas"):
+          for module in ("Propositions", "UnitCostLemmas", "UnitCostScalingLemmas", "ReducedCostLemmas", "ReducedCostSolutionLemmas", "OptimalTokenMixLemmas", "ModelCostTheorem", "MultiModelMassLemmas", "MultiModelPartitionLemmas", "MultiModelPayoffTheorem", "MultiModelUtilityLemmas", "EfficientAllocationPayoffLemmas"):
+              log = (pathlib.Path(os.environ["RUNNER_TEMP"]) / (module + ".audit")).read_text()
+              if "sorryAx" in log or re.search(r"declaration uses .sorry.", log):
+                  raise SystemExit(f"{module}: incomplete proof")
+              audits = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", log)
+              if not audits and "does not depend on any axioms" not in log:
+                  raise SystemExit(f"{module}: no theorem axiom audit found")
+              for audit in audits:
+                  unexpected = {a.strip() for a in audit.split(",") if a.strip()} - allowed
+                  if unexpected:
+                      raise SystemExit(f"{module}: unexpected axioms {unexpected}")
+              print(f"{module}: reported axiom audits passed")
+          PY
+
+  proposition5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          build: "true"
+          build-args: "+MathematicalLibrary.Papers.BergemannBonattiSmolin2026.EfficientAllocationTheorem"
+      - name: Audit independent Proposition 5 modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=MathematicalLibrary/Papers/BergemannBonattiSmolin2026
+          for module in SingleModelCostLemmas EfficientSurplusLemmas EfficientAllocationTheorem; do
+            lake env lean "$dir/$module.lean" 2>&1 | tee "$RUNNER_TEMP/$module.audit"
+          done
+          python3 - <<'PY'
+          import os, pathlib, re
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for module in ("SingleModelCostLemmas", "EfficientSurplusLemmas", "EfficientAllocationTheorem"):
               log = (pathlib.Path(os.environ["RUNNER_TEMP"]) / (module + ".audit")).read_text()
               if "sorryAx" in log or re.search(r"declaration uses .sorry.", log):
                   raise SystemExit(f"{module}: incomplete proof")
