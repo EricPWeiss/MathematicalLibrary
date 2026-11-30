@@ -92,7 +92,7 @@ theorem transformedCost_chord (σ δ κ v V : ℝ)
         (v / V) ^ (σ / δ) * (κ * V ^ (σ / δ)) := hmul
     _ = κ * v ^ (σ / δ) := by
       rw [Real.div_rpow hv hV.le]
-      field_simp [ne_of_gt (Real.rpow_pos_of_pos hV (σ / δ))]
+      field_simp [ne_of_gt (Real.rpow_pos_of_pos hV (σ / δ))] <;> ring
 
 /-- REP-PROP05-C04: A vertex is a feasible split of the given total. -/
 theorem singleModel_feasible {L : ℕ} (j : Fin L) (V : ℝ) (hV : 0 ≤ V) :
@@ -101,7 +101,9 @@ theorem singleModel_feasible {L : ℕ} (j : Fin L) (V : ℝ) (hV : 0 ≤ V) :
   constructor
   · intro l
     unfold singleModel
-    split <;> assumption
+    split
+    · exact hV
+    · exact le_refl 0
   · simp [singleModel]
 
 /-- REP-PROP05-C05: The total cost at a vertex equals its model cost. -/
