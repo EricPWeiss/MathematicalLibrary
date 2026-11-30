@@ -29,7 +29,7 @@ noncomputable section
 /-- REP-LEM02-D11: The valuation restricted to the assigned task set. -/
 def restrictedBuyer (w : BuyerType) (I : Set ℝ) : BuyerType := by
   classical
-  exact fun i => if i.val ∈ I then w i else ⟨0, zero_le_zero, zero_le_one⟩
+  exact fun i => if i.val ∈ I then w i else ⟨0, le_refl 0, zero_le_one⟩
 
 /-- REP-LEM02-L01: Masking tasks agrees with the ambient indicator. -/
 theorem restrictedBuyer_taskValue (w : BuyerType) (I : Set ℝ) :
@@ -63,6 +63,7 @@ theorem restrictedBuyer_typeMoment (w : BuyerType) (σ : ℝ)
         (ne_of_gt (aggregationExponent_pos σ hσ))]
   unfold typeMoment partitionMass
   rw [heq, integral_indicator hI]
+  simp only [Real.rpow_eq_pow]
 
 /-- REP-LEM02-L04: Equation (18) from Proposition 2, using a masked type. -/
 theorem restrictedBuyer_utility {J K : ℕ}
