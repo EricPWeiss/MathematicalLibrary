@@ -164,6 +164,7 @@ theorem pointwiseQuantity_three_candidates (θ h σ δ cF cL : ℝ) :
     pointwiseQuantity θ h σ δ cF cL = deterrenceQuantity θ σ δ cF ∨
     pointwiseQuantity θ h σ δ cF cL = monopolyQuantity θ h δ cL := by
   unfold pointwiseQuantity
+  dsimp only
   split
   · exact Or.inl rfl
   · right
