@@ -17,7 +17,7 @@ This module treats regular virtual values, not the Myerson ironing
 step for irregular distributions in Proposition 3.
 -/
 
-open MeasureTheory Set MathEconLib
+open MeasureTheory ProbabilityTheory Set MathEconLib
 open scoped BigOperators
 
 namespace BBS2026
