@@ -1,4 +1,5 @@
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.FringeNecessaryEnvelope
+import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
 
 /-!
 # BBS2026 — REP-PROP07: expected-profit identity and comparison
@@ -133,7 +134,7 @@ theorem fringeProfit_identity (D : ValueDistribution) (σ δ cF cL : ℝ)
   let U0 := fringeUtility σ δ cF q t 0
   have hden : IntervalIntegrable D.realDensity volume 0 1 := by
     unfold ValueDistribution.realDensity
-    exact intervalIntegrable_iff.mpr integrable_toReal_rnDeriv.integrableOn
+    exact intervalIntegrable_iff.mpr (Measure.integrable_toReal_rnDeriv (μ := (D : Measure ℝ)) (ν := volume)).integrableOn
   have hmass : (∫ θ in (0 : ℝ)..1, D.realDensity θ) = 1 := by
     have h := D.integral_eq_intervalIntegral_realDensity_mul (fun _ => (1 : ℝ))
       zero_le_one hs ha
@@ -168,7 +169,6 @@ theorem fringeProfit_identity (D : ValueDistribution) (σ δ cF cL : ℝ)
     hmass, one_mul, hrent]
   unfold weightedFringeProfit
   rw [intervalIntegral.integral_sub hi.gross hi.tail]
-  rfl
 
 theorem weightedFringeProfit_eq (D : ValueDistribution) (h : ℝ → ℝ)
     (σ δ cF cL : ℝ) (q : ℝ → ℝ) (θ : ℝ)
