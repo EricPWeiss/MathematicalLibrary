@@ -36,7 +36,7 @@ private theorem target_power_factor (q r s t δ : ℝ)
   calc
     (q ^ (s / δ) * r ^ (s * t / δ)) ^ (1 / s) =
         (q ^ (s / δ)) ^ (1 / s) * (r ^ (s * t / δ)) ^ (1 / s) :=
-      Real.mul_rpow (Real.rpow_nonneg hq.le _) (Real.rpow_nonneg hr.le _) _
+      Real.mul_rpow (Real.rpow_nonneg hq.le _) (Real.rpow_nonneg hr.le _)
     _ = q ^ ((s / δ) * (1 / s)) * r ^ ((s * t / δ) * (1 / s)) := by
       rw [Real.rpow_mul hq.le, Real.rpow_mul hr.le]
     _ = _ := by rw [h₁, h₂]
