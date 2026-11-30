@@ -52,7 +52,7 @@ theorem inputCostRatio_pos (e eFine σ τ : ℝ)
   exact div_pos (mul_pos hf hs) (mul_pos he ht)
 
 private theorem log_rpow_pos (x t : ℝ) (hx : 0 < x) :
-    Real.log (Real.rpow x t) = Real.log x * t := by
+    Real.log (x ^ t) = Real.log x * t := by
   change Real.log (x ^ t) = _
   rw [Real.rpow_def_of_pos hx, Real.log_exp]
 
@@ -84,10 +84,14 @@ theorem optimalOutputs_logs (e eFine σ τ Q : ℝ)
   have hR := inputCostRatio_pos e eFine σ τ he hf hs ht
   constructor
   · unfold optimalInferenceOutput
+    change Real.log (Q ^ (σ / (σ + τ)) *
+      inputCostRatio e eFine σ τ ^ (σ * τ / (σ + τ))) = _
     rw [Real.log_mul (ne_of_gt (Real.rpow_pos_of_pos hQ _))
       (ne_of_gt (Real.rpow_pos_of_pos hR _)), log_rpow_pos Q _ hQ,
       log_rpow_pos (inputCostRatio e eFine σ τ) _ hR]
   · unfold optimalFineOutput
+    change Real.log (Q ^ (τ / (σ + τ)) *
+      inputCostRatio e eFine σ τ ^ (-(σ * τ / (σ + τ)))) = _
     rw [Real.log_mul (ne_of_gt (Real.rpow_pos_of_pos hQ _))
       (ne_of_gt (Real.rpow_pos_of_pos hR _)), log_rpow_pos Q _ hQ,
       log_rpow_pos (inputCostRatio e eFine σ τ) _ hR]
@@ -114,7 +118,7 @@ private theorem log_inputCostRatio (e eFine σ τ : ℝ)
 
 private theorem log_expenditure_per_degree (a e s : ℝ)
     (ha : 0 < a) (he : 0 < e) (hs : 0 < s) :
-    Real.log ((Real.rpow a (1 / s) * e) / s) =
+    Real.log ((a ^ (1 / s) * e) / s) =
       Real.log a * (1 / s) + Real.log e - Real.log s := by
   have hp := Real.rpow_pos_of_pos ha (1 / s)
   rw [Real.log_div (ne_of_gt (mul_pos hp he)) (ne_of_gt hs),
@@ -147,7 +151,16 @@ theorem reducedLogObjective_hasDerivAt_zero (A B σ τ : ℝ) :
     (hasDerivAt_id (0 : ℝ)).neg.div_const τ
   have h₃ := ((Real.hasDerivAt_exp ((0 : ℝ) / σ)).comp 0 h₁).const_mul A
   have h₄ := ((Real.hasDerivAt_exp (-(0 : ℝ) / τ)).comp 0 h₂).const_mul B
-  convert h₃.add h₄ using 1 <;> simp [Function.comp_def] <;> ring
+  have h : HasDerivAt
+      (fun t : ℝ => A * Real.exp (t / σ) + B * Real.exp (-t / τ))
+      (A * (Real.exp ((0 : ℝ) / σ) * (1 / σ)) +
+        B * (Real.exp (-(0 : ℝ) / τ) * (-1 / τ))) 0 :=
+    h₃.add h₄
+  have heq : A * (Real.exp ((0 : ℝ) / σ) * (1 / σ)) +
+        B * (Real.exp (-(0 : ℝ) / τ) * (-1 / τ)) = A / σ - B / τ := by
+    simp [div_eq_mul_inv]
+    ring
+  exact heq ▸ h
 
 /-- REP-LEM03-C07: A change of positive productivity is a change of
 expenditure by an exponential of the corresponding logarithmic shift. -/
