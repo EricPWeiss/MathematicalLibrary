@@ -76,10 +76,11 @@ theorem taskMarginal_hasDerivAt (σ Q a w : ℝ) (ha : 0 < a) :
       (w ^ aggregationExponent σ) 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).mul_const
       (w ^ aggregationExponent σ)).const_add a
-  have hpow := (massPayoff_hasDerivAt σ Q a ha).comp 0
-    (show HasDerivAt (fun t : ℝ => a + t * w ^ aggregationExponent σ)
-      (w ^ aggregationExponent σ) 0 from hlin)
-  simpa [Function.comp_def] using hpow
+  have hout : HasDerivAt (fun m : ℝ => Q * m ^ (1 - σ))
+      (massMarginal σ Q a) (a + (0 : ℝ) * w ^ aggregationExponent σ) := by
+    simpa only [zero_mul, add_zero] using massPayoff_hasDerivAt σ Q a ha
+  have hpow := hout.comp 0 hlin
+  simpa only [Function.comp_def] using hpow
 
 /-- REP-LEM02-M03: The aggregate quality moment is positive. -/
 theorem qualityMoment_pos {L : ℕ} (σ : ℝ) (Q : Fin L → ℝ)
@@ -153,8 +154,7 @@ theorem taskMass_eq_of_commonRatio {L : ℕ} (σ M r : ℝ)
   have heq : r ^ (1 / σ) = M / qualityMoment σ Q :=
     (eq_div_iff (ne_of_gt (qualityMoment_pos σ Q hL hQ))).2 htotal
   intro l
-  rw [hp l, heq]
-  rfl
+  simpa only [optimalTaskMass, heq] using hp l
 
 /-- REP-LEM02-M09: Concavity supplies the omitted sufficiency step.
 At a positive mass a, the tangent majorizes the payoff at any b ≥ 0. -/
