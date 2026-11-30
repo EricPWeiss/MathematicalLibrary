@@ -148,8 +148,7 @@ theorem cheapestModel_cost_le {L : ℕ} (σ : ℝ) (δ κ v : Fin L → ℝ)
     transformedQualityCost σ (δ j) (κ j) V ≤ totalTransformedCost σ δ κ v := by
   classical
   rcases eq_or_lt_of_le hV with hzero | hpos
-  · subst V
-    rw [transformedCost_zero σ (δ j) (κ j) hσ (hσ.trans_le (hδ j))]
+  · rw [← hzero, transformedCost_zero σ (δ j) (κ j) hσ (hσ.trans_le (hδ j))]
     unfold totalTransformedCost transformedQualityCost
     exact Finset.sum_nonneg (fun l _ =>
       mul_nonneg (hκ l) (Real.rpow_nonneg (hv l) _))
