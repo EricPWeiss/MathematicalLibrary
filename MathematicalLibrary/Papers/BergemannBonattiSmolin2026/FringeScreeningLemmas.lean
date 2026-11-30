@@ -239,6 +239,66 @@ theorem virtualProfit_eq_payoff_marginal (θ h σ δ cF cL q : ℝ)
     unfold highProfit
     ring
 
+/-- The diagonal marginal is integrable on every type subinterval:
+both power terms are monotone, and taking the positive part preserves
+interval integrability. This discharges the analytic obligation in
+fringeEnvelope_implements for a nonnegative monotone schedule. -/
+theorem fringeMarginal_integrable (σ δ cF : ℝ)
+    (hσ : ValidSigma σ) (hδ : 0 < δ) (hcF : 0 < cF)
+    (q : ℝ → ℝ) (hq : ∀ θ ∈ typeSet, 0 ≤ q θ)
+    (hm : MonotoneOn q typeSet)
+    (a b : ℝ) (ha : a ∈ typeSet) (hb : b ∈ typeSet) (hab : a ≤ b) :
+    IntervalIntegrable (fun r => typeMarginal r σ δ cF (q r)) volume a b := by
+  have hqpow : MonotoneOn (fun r => q r ^ δ) (uIcc a b) := by
+    rw [uIcc_of_le hab]
+    intro x hx y hy hxy
+    have hx' : x ∈ typeSet := ⟨ha.1.trans hx.1, hx.2.trans hb.2⟩
+    have hy' : y ∈ typeSet := ⟨ha.1.trans hy.1, hy.2.trans hb.2⟩
+    exact Real.rpow_le_rpow (hq x hx') (hm hx' hy' hxy) hδ.le
+  have hfringe : Continuous (fun r => fringeTarget r σ cF ^ σ) :=
+    (Real.continuous_rpow_const hσ.1.le).comp (fringeTarget_continuous σ cF hσ)
+  have hd : IntervalIntegrable (fun r => q r ^ δ - fringeTarget r σ cF ^ σ)
+      volume a b := hqpow.intervalIntegrable.sub (hfringe.intervalIntegrable a b)
+  have hs := (hd.add hd.abs).div_const 2
+  refine hs.congr ?_
+  intro r hr
+  unfold typeMarginal
+  let z := q r ^ δ - fringeTarget r σ cF ^ σ
+  change (z + |z|) / 2 = max 0 z
+  rcases le_total 0 z with h | h
+  · rw [abs_of_nonneg h, max_eq_right h]
+    ring
+  · rw [abs_of_nonpos h, max_eq_left h]
+    ring
+
+/-- Under MHR the pointwise leader candidate is feasible, monotone,
+IC/IR with its envelope transfer, and dominates every quantity
+in the relaxed virtual-profit problem. Global optimality among
+all mechanisms still needs the necessary envelope/profit identity. -/
+theorem pointwiseFringeMenu_ICIR (h : ℝ → ℝ) (σ δ cF cL : ℝ)
+    (hh : ∀ θ ∈ typeSet, 0 ≤ h θ) (hm : AntitoneOn h typeSet)
+    (hσ : ValidSigma σ) (hδ : ValidSigma δ) (hsδ : σ ≤ δ)
+    (hcF : 0 < cF) (hcL : 0 < cL) :
+    let q := fun θ => pointwiseQuantity θ (h θ) σ δ cF cL
+    IsFringeIC σ δ cF q (fringeTransfer σ δ cF q) ∧
+      IsFringeIR σ δ cF q (fringeTransfer σ δ cF q) ∧
+      MonotoneOn q typeSet ∧
+      (∀ θ ∈ typeSet, ∀ y : ℝ, 0 ≤ y →
+        leaderVirtualProfit θ (h θ) σ δ cF cL y ≤
+        leaderVirtualProfit θ (h θ) σ δ cF cL (q θ)) := by
+  dsimp only
+  let q := fun θ => pointwiseQuantity θ (h θ) σ δ cF cL
+  have hn : ∀ θ ∈ typeSet, 0 ≤ q θ := fun θ ht =>
+    (pointwiseQuantity_optimal θ (h θ) σ δ cF cL ht.1 hσ hδ hsδ hcF hcL).1
+  have hq : MonotoneOn q typeSet := by
+    intro x hx y hy hxy
+    exact pointwiseQuantity_type_mono x y (h x) (h y) σ δ cF cL hx.1 hxy
+      (hh y hy) (hm hx hy hxy) hσ hδ hsδ hcF hcL
+  obtain ⟨hic, hir⟩ := fringeEnvelope_implements σ δ cF hσ hδ.1 hcF q hn hq
+    (fringeMarginal_integrable σ δ cF hσ hδ.1 hcF q hn hq)
+  exact ⟨hic, hir, hq, fun θ ht =>
+    (pointwiseQuantity_optimal θ (h θ) σ δ cF cL ht.1 hσ hδ hsδ hcF hcL).2⟩
+
 end
 end Proposition7Replication
 end BBS2026
@@ -254,3 +314,6 @@ end BBS2026
 #print axioms BBS2026.Lemma4Replication.buyerPayoff_type_integral
 #print axioms BBS2026.Proposition7Replication.fringeEnvelope_implements
 #print axioms BBS2026.Proposition7Replication.virtualProfit_eq_payoff_marginal
+
+#print axioms BBS2026.Proposition7Replication.fringeMarginal_integrable
+#print axioms BBS2026.Proposition7Replication.pointwiseFringeMenu_ICIR
