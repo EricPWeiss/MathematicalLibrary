@@ -125,10 +125,12 @@ theorem deterrenceProfit_pos_iff (θ σ δ cF cL : ℝ)
   have hinv : ((cL / cF) ^ (1 / e)) ^ e = cL / cF := by
     rw [← Real.rpow_mul hbase, div_mul_cancel₀ 1 (ne_of_gt he), Real.rpow_one]
   have hentry : entryThreshold σ δ cF cL = cF / σ * (cL / cF) ^ (1 / e) := by
-    unfold entryThreshold e
-    congr 1
-    field_simp [ne_of_gt (sub_pos.mpr hsδ), ne_of_gt hδ.1,
-      ne_of_gt (sub_pos.mpr hσ.2)] <;> ring
+    have heq : 1 / e = (1 - σ) * δ / (δ - σ) := by
+      unfold e
+      field_simp [ne_of_gt (sub_pos.mpr hsδ), ne_of_gt hδ.1,
+        ne_of_gt (sub_pos.mpr hσ.2)] <;> ring
+    unfold entryThreshold
+    rw [heq]
   rw [hentry]
   constructor
   · intro h
