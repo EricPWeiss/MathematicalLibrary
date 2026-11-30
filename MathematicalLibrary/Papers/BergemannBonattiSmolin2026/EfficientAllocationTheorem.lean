@@ -93,7 +93,8 @@ theorem singleModel_transform {L : ℕ} (σ : ℝ) (hσ : 0 < σ)
   funext l
   by_cases h : l = j
   · simp [singleModel, h]
-  · simp [singleModel, h, Real.zero_rpow (ne_of_gt (one_div_pos.mpr hσ))]
+  · simp only [singleModel, h, if_false]
+    exact Real.zero_rpow (ne_of_gt (one_div_pos.mpr hσ))
 
 /-- REP-PROP05-A06: Single-model usage gives its own quality and cost. -/
 theorem singleModel_quality_cost {L : ℕ} (σ : ℝ) (δ κ : Fin L → ℝ)
