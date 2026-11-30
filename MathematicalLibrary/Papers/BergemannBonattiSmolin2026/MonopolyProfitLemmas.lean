@@ -59,6 +59,7 @@ theorem expectedPayment_identity (D : ValueDistribution) (Q t : ℝ → ℝ)
         apply intervalIntegral.integral_congr
         intro θ hθ
         rw [Set.uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1)] at hθ
+        change (normalizedProblem Q t B).q θ * virtualWeight D θ = _
         rw [normalized_quality Q t B hB θ (hn θ hθ) (hb θ hθ)]
         ring
       _ = _ := by simp only [div_eq_mul_inv, intervalIntegral.integral_mul_const]
@@ -115,9 +116,11 @@ theorem pointwiseVirtualProfit_optimalMenu
   have h0 : (0 : ℝ) ∈ typeSet := by norm_num [typeSet]
   have hr := hir 0 h0
   rw [zero_mul, zero_sub] at hr
-  have hi := intervalIntegral.integral_mono_on (zero_le_one : (0 : ℝ) ≤ 1)
-    (hqint.1.sub hqint.2) (hQint.1.sub hQint.2) hpoint
-  linarith
+  have hi : (∫ θ in (0 : ℝ)..1, weightedProfit D q c θ) ≤
+      ∫ θ in (0 : ℝ)..1, weightedProfit D Q C θ :=
+    intervalIntegral.integral_mono_on (zero_le_one : (0 : ℝ) ≤ 1)
+      (hqint.1.sub hqint.2) (hQint.1.sub hQint.2) hpoint
+  linarith only [hi, hr]
 
 end
 end ScreeningReplication
