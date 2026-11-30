@@ -130,7 +130,7 @@ theorem optimalTaskMass_marginal {L : ℕ} (σ M : ℝ) (Q : Fin L → ℝ)
     Real.rpow_pos_of_pos (div_pos hM (qualityMoment_pos σ Q hL hQ)) _
   unfold massMarginal
   rw [optimalTaskMass_power σ M Q hs hL hM hQ l]
-  field_simp [ne_of_gt hr, ne_of_gt (hQ l)]
+  field_simp [ne_of_gt hr, ne_of_gt (hQ l)] <;> ring
 
 /-- REP-LEM02-M08: The formula is implied by the common marginal ratio
 and the mass constraint, rather than chosen independently of (42). -/
@@ -166,7 +166,7 @@ theorem massPayoff_support (σ Q a b : ℝ) (hσ : ValidSigma σ)
   have hshift : -1 ≤ b / a - 1 := by linarith
   have hp : 0 ≤ 1 - σ := sub_nonneg.mpr hσ.2.le
   have hp1 : 1 - σ ≤ 1 := by linarith [hσ.1]
-  have hbern := Real.rpow_one_add_le_one_add_mul_self hshift hp hp1
+  have hbern := rpow_one_add_le_one_add_mul_self hshift hp hp1
   have hratio : (b / a) ^ (1 - σ) ≤ 1 + (1 - σ) * (b / a - 1) := by
     simpa [show 1 + (b / a - 1) = b / a by ring, mul_comm] using hbern
   have hpow : 0 < a ^ (1 - σ) := Real.rpow_pos_of_pos ha _
