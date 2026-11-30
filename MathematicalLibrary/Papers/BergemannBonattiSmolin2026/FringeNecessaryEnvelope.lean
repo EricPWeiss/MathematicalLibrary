@@ -171,7 +171,8 @@ theorem fringeMarginal_integrable_of_IC (σ δ cF : ℝ) (q t : ℝ → ℝ)
   have hi := hg.sub ((fringeSlope_continuous σ cF hσ).intervalIntegrable a b)
   refine hi.congr ?_
   intro r _
-  unfold grossSchedule
+  change grossSlope r σ δ cF (q r) - fringeSlope r σ cF =
+    typeMarginal r σ δ cF (q r)
   rw [grossSlope_eq]
   ring
 
