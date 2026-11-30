@@ -86,9 +86,12 @@ theorem cheaper_bundle_at_lower_quality {J K : ℕ} (Ψ : InferenceTechnology J)
   have hr : 0 < r := Real.rpow_pos_of_pos (div_pos hQ hG) _
   have hr1 : r < 1 := by
     change (Q / G) ^ (1 / σ) < 1
-    rw [← Real.one_rpow (1 / σ)]
-    exact Real.rpow_lt_rpow (div_nonneg hQ.le hG.le)
-      (show Q / G < (1 : ℝ) from (div_lt_iff₀ hG).2 (by simpa [G] using hlt)) (one_div_pos.mpr hσ)
+    calc
+      (Q / G) ^ (1 / σ) < (1 : ℝ) ^ (1 / σ) :=
+        Real.rpow_lt_rpow (div_nonneg hQ.le hG.le)
+          (show Q / G < (1 : ℝ) from (div_lt_iff₀ hG).2 (by simpa [G] using hlt))
+          (one_div_pos.mpr hσ)
+      _ = 1 := Real.one_rpow _
   refine ⟨scaleTokens r hr.le x, ?_, ?_⟩
   · rw [gain_homogeneous_inference Ψ Φ σ hhom r hr x z]
     have hrpow : r ^ σ = Q / G := by
