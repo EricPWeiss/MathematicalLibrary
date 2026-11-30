@@ -20,19 +20,19 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "+MathematicalLibrary.Papers.BergemannBonattiSmolin2026.Propositions +MathematicalLibrary.Papers.BergemannBonattiSmolin2026.ReducedCostSolutionLemmas"
+          build-args: "+MathematicalLibrary.Papers.BergemannBonattiSmolin2026.Propositions +MathematicalLibrary.Papers.BergemannBonattiSmolin2026.OptimalTokenMixLemmas"
       - name: Audit replication theorem dependencies
         shell: bash
         run: |
           set -euo pipefail
           dir=MathematicalLibrary/Papers/BergemannBonattiSmolin2026
-          for module in Propositions UnitCostLemmas UnitCostScalingLemmas ReducedCostLemmas ReducedCostSolutionLemmas; do
+          for module in Propositions UnitCostLemmas UnitCostScalingLemmas ReducedCostLemmas ReducedCostSolutionLemmas OptimalTokenMixLemmas; do
             lake env lean "$dir/$module.lean" 2>&1 | tee "$RUNNER_TEMP/$module.audit"
           done
           python3 - <<'PY'
           import os, pathlib, re
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for module in ("Propositions", "UnitCostLemmas", "UnitCostScalingLemmas", "ReducedCostLemmas", "ReducedCostSolutionLemmas"):
+          for module in ("Propositions", "UnitCostLemmas", "UnitCostScalingLemmas", "ReducedCostLemmas", "ReducedCostSolutionLemmas", "OptimalTokenMixLemmas"):
               log = (pathlib.Path(os.environ["RUNNER_TEMP"]) / (module + ".audit")).read_text()
               if "sorryAx" in log or re.search(r"declaration uses .sorry.", log):
                   raise SystemExit(f"{module}: incomplete proof")
