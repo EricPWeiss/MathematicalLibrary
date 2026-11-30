@@ -125,10 +125,9 @@ theorem efficientQuality_maximizes (θ δ κ q : ℝ)
       rw [zero_mul, zero_div,
         Real.zero_rpow (ne_of_gt (div_pos hδ (sub_pos.mpr hd1)))]
     rw [hzero]
-    unfold modelSurplus qualityCost
-    rw [Real.zero_rpow (ne_of_gt (one_div_pos.mpr hδ)), mul_zero,
-      zero_mul, zero_sub, zero_mul, sub_zero]
-    exact neg_nonpos.mpr (mul_nonneg hκ.le (Real.rpow_nonneg hq _))
+    simpa [modelSurplus, qualityCost,
+      Real.zero_rpow (ne_of_gt (one_div_pos.mpr hδ))] using
+      neg_nonpos.mpr (mul_nonneg hκ.le (Real.rpow_nonneg hq (1 / δ)))
   · have h := efficientQuality_cost_support θ δ κ q hp hδ hd1 hκ hq
     unfold modelSurplus
     linarith
