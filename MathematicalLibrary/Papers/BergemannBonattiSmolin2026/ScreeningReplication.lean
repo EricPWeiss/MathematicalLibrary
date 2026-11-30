@@ -161,7 +161,7 @@ theorem envelope_implements (Q : ℝ → ℝ) (hm : MonotoneOn Q typeSet)
     · have h' := (hbnd θ r hθ hr h).2
       linarith
   · intro θ hθ
-    have h := intervalIntegral.integral_nonneg hθ.1
+    have h := intervalIntegral.integral_nonneg (μ := volume) hθ.1
       (fun r hr => hn r ⟨hr.1, hr.2.trans hθ.2⟩)
     unfold envelopeTransfer envelopeRent
     linarith
