@@ -166,6 +166,45 @@ theorem generalCost_strictConvex_positive {J K : ℕ} (Ψ : InferenceTechnology 
     ring
   exact hle.trans_lt (hlt.trans_eq hcost)
 
+/-- The ray inequality in the proof of Lemma 1 (p. 33).
+The remaining limit argument must use InadaFineTuning and
+justify the right derivative at the zero endpoint. -/
+theorem ray_costRatio_le {J K : ℕ} (Ψ : InferenceTechnology J)
+    (Φ : FineTuningTechnology K) (σ : ℝ) (hσ : 0 < σ)
+    (hhom : HomogeneousInference Ψ σ)
+    (c : Fin J → ℝ) (cf : Fin K → ℝ)
+    (hc : ∀ j, 0 ≤ c j) (hf : ∀ k, 0 ≤ cf k)
+    (x : TokenVector J) (z : TokenVector K) (r : ℝ) (hr : 0 < r)
+    (hx : 0 < Ψ x) (hz : 0 < Φ (scaleTokens r hr.le z)) :
+    let Q := gain Ψ Φ (scaleTokens r hr.le x) (scaleTokens r hr.le z)
+    modelCost Ψ Φ c cf Q / Q ≤
+      (modelExpenditure c cf x z / Ψ x) /
+        (Φ (scaleTokens r hr.le z) / r ^ (1 - σ)) := by
+  dsimp only
+  let Q := gain Ψ Φ (scaleTokens r hr.le x) (scaleTokens r hr.le z)
+  have he : Q = r ^ σ * (Ψ x * Φ (scaleTokens r hr.le z)) :=
+    gain_homogeneous_inference Ψ Φ σ hhom r hr x _
+  have hQ : 0 < Q := by
+    rw [he]
+    exact mul_pos (Real.rpow_pos_of_pos hr _) (mul_pos hx hz)
+  have hc' : modelCost Ψ Φ c cf Q ≤
+      modelExpenditure c cf (scaleTokens r hr.le x) (scaleTokens r hr.le z) :=
+    csInf_le (modelCostSet_bddBelow Ψ Φ c cf hc hf Q) ⟨_, _, rfl, rfl⟩
+  have hscale : modelExpenditure c cf (scaleTokens r hr.le x)
+      (scaleTokens r hr.le z) = r * modelExpenditure c cf x z := by
+    unfold modelExpenditure
+    rw [expenditure_scale, expenditure_scale]
+    ring
+  rw [hscale] at hc'
+  change modelCost Ψ Φ c cf Q / Q ≤ _
+  refine (div_le_div_of_nonneg_right hc' hQ.le).trans_eq ?_
+  rw [he]
+  have hp : r ^ σ * r ^ (1 - σ) = r := by
+    rw [← Real.rpow_add hr, show σ + (1 - σ) = 1 by ring, Real.rpow_one]
+  nth_rw 1 [← hp]
+  field_simp [ne_of_gt hx, ne_of_gt hz, ne_of_gt (Real.rpow_pos_of_pos hr σ),
+    ne_of_gt (Real.rpow_pos_of_pos hr (1 - σ))] <;> ring
+
 end
 end Lemma1Replication
 end BBS2026
@@ -177,3 +216,5 @@ end BBS2026
 #print axioms BBS2026.Lemma1Replication.cheaper_bundle_at_lower_quality
 #print axioms BBS2026.Lemma1Replication.generalCost_strictMono_positive
 #print axioms BBS2026.Lemma1Replication.generalCost_strictConvex_positive
+
+#print axioms BBS2026.Lemma1Replication.ray_costRatio_le
