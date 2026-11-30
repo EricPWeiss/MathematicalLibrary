@@ -1,7 +1,8 @@
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.MultiModelUtilityLemmas
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.EfficientAllocationPayoffLemmas
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.MonopolyMenuTheorems
-import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.FringeThresholdLemmas
+import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.ExplicitFringeCutoffLemmas
+import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.FringeScreeningLemmas
 
 /-!
 # Primary replication batch — BBS2026
@@ -21,6 +22,9 @@ First-draft modules:
 * LeaderFringeOptimizationLemmas: Proposition 7 pointwise optimizer,
   sublinear crossing argument under MHR.
 * FringeThresholdLemmas: outside-option derivative and monotonicity.
+* ExplicitFringeCutoffLemmas: equations (46), (48), pointwise candidate classification.
+* FringeScreeningLemmas: fixed-quantity type envelope, weak single crossing,
+  diagonal marginal integrability, sufficient IC/IR of the MHR candidate.
 
 Outstanding, even if this batch compiles:
 * Proposition 3: general cost properties from Lemma 1, existence and
@@ -29,8 +33,10 @@ Outstanding, even if this batch compiles:
 * Proposition 6: discharge integrability and density representation
   for the selected schedule and admissible competitors.
 * Lemma 4: audit the zero-fringe-price boundary in the source.
-* Proposition 7: derive (32) from nonseparable IC, IR and the envelope
-  identity; exact cutoff equations (46), (49), existence and tie cases.
+* Proposition 7: necessary envelope for arbitrary IC competitors and
+  integration of the expected-profit identity (32); global threshold
+  existence and boundary/tie conventions. Exact cutoff algebra and
+  sufficient implementability are drafted, not yet verified.
 * Lemma 2: exact-budget interpretation at zero valuation mass.
 * Final hypothesis/source audit of all results.
 * Proposition 1, Lemma 1, Proposition 4 and appendix-only results are
