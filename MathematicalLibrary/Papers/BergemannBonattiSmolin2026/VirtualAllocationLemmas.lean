@@ -60,8 +60,12 @@ theorem totalModelSurplus_zero {L : ℕ} (v σ : ℝ) (δ κ : Fin L → ℝ)
     totalModelSurplus v σ δ κ (fun _ => 0) = 0 := by
   have hq : aggregateModelQuality σ (fun _ : Fin L => 0) = 0 := by
     unfold aggregateModelQuality
-    simp [Real.zero_rpow (ne_of_gt (one_div_pos.mpr hσ)),
-      Real.zero_rpow (ne_of_gt hσ)]
+    change (∑ l : Fin L, (0 : ℝ) ^ (1 / σ)) ^ σ = 0
+    have hs : (∑ l : Fin L, (0 : ℝ) ^ (1 / σ)) = 0 := by
+      apply Finset.sum_eq_zero
+      intro l _
+      exact Real.zero_rpow (ne_of_gt (one_div_pos.mpr hσ))
+    rw [hs, Real.zero_rpow (ne_of_gt hσ)]
   have hc : totalModelCost δ κ (fun _ => 0) = 0 := by
     unfold totalModelCost
     apply Finset.sum_eq_zero
@@ -148,6 +152,8 @@ theorem exists_monotoneVirtualSchedule {L : ℕ} (hL : 0 < L)
   refine ⟨fun θ => a (φ θ), fun θ => (ha (φ θ)).1,
     fun θ => (ha (φ θ)).2, ?_⟩
   intro θ₁ θ₂ hθ
+  change aggregateModelQuality σ (a (φ θ₁)) ≤
+    aggregateModelQuality σ (a (φ θ₂))
   rcases eq_or_lt_of_le (hφ hθ) with heq | hlt
   · rw [heq]
   · exact virtualOptimal_quality_mono (φ θ₁) (φ θ₂) σ δ κ
