@@ -88,13 +88,14 @@ theorem cheaper_bundle_at_lower_quality {J K : ℕ} (Ψ : InferenceTechnology J)
     change (Q / G) ^ (1 / σ) < 1
     rw [← Real.one_rpow (1 / σ)]
     exact Real.rpow_lt_rpow (div_nonneg hQ.le hG.le)
-      ((div_lt_iff₀ hG).2 (by simpa using hlt)) (one_div_pos.mpr hσ)
+      (show Q / G < (1 : ℝ) from (div_lt_iff₀ hG).2 (by simpa [G] using hlt)) (one_div_pos.mpr hσ)
   refine ⟨scaleTokens r hr.le x, ?_, ?_⟩
   · rw [gain_homogeneous_inference Ψ Φ σ hhom r hr x z]
     have hrpow : r ^ σ = Q / G := by
       unfold r
       rw [← Real.rpow_mul (div_nonneg hQ.le hG.le),
         div_mul_cancel₀ 1 (ne_of_gt hσ), Real.rpow_one]
+    change r ^ σ * G = Q
     rw [hrpow]
     exact div_mul_cancel₀ Q (ne_of_gt hG)
   · have hx : 0 < Ψ x := by
@@ -146,7 +147,8 @@ theorem generalCost_strictConvex_positive {J K : ℕ} (Ψ : InferenceTechnology 
   let z := mixTokens a b ha.le hb.le z₁ z₂
   have hmix : a * Q₁ + b * Q₂ < gain Ψ Φ x z := by
     have h := hstrict x₁ x₂ z₁ z₂
-      (hm₁.1.symm ▸ hQ₁) (hm₂.1.symm ▸ hQ₂) hdiff a b ha hb hab
+      (by change 0 < gain Ψ Φ x₁ z₁; rw [hm₁.1]; exact hQ₁)
+      (by change 0 < gain Ψ Φ x₂ z₂; rw [hm₂.1]; exact hQ₂) hdiff a b ha hb hab
     rw [hm₁.1, hm₂.1] at h
     exact h
   have hQ : 0 < a * Q₁ + b * Q₂ := add_pos (mul_pos ha hQ₁) (mul_pos hb hQ₂)
