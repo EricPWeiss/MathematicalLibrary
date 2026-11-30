@@ -1,6 +1,7 @@
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.MultiModelUtilityLemmas
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.EfficientAllocationPayoffLemmas
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.MonopolyMenuTheorems
+import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.GeneralCostShapeLemmas
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.FringeGlobalCutoffs
 
 /-!
@@ -27,9 +28,12 @@ First-draft modules:
 * FringeNecessaryEnvelope: necessary envelope for arbitrary IC menus.
 * FringeProfitTheorems: equation (32), rent identity, global profit comparison.
 * FringeGlobalCutoffs: existence of the open three regions under MHR.
+* GeneralCostShapeLemmas: Lemma 1 positive-target cost shape, zero cost,
+  and the Inada ray inequality (conditional on general attainment where needed).
 
 Outstanding, even if this batch compiles:
-* Proposition 3: general cost properties from Lemma 1, existence and
+* Proposition 3: complete Lemma 1 general attainment, zero-endpoint
+  convexity and derivative, existence and
   ironing for irregular virtual types. The regular comparison is
   conditional on the published FOC and analytic obligations.
 * Proposition 6: discharge integrability and density representation
@@ -42,7 +46,7 @@ Outstanding, even if this batch compiles:
   deliberate).
 * Lemma 2: exact-budget interpretation at zero valuation mass.
 * Final hypothesis/source audit of all results.
-* Proposition 1, Lemma 1, Proposition 4 and appendix-only results are
+* Proposition 1, Proposition 4 and appendix-only results are
   not claimed as replicated by this primary competitive batch.
 
 No duopoly extension is imported or implemented here.
