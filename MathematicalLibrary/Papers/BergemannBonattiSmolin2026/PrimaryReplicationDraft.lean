@@ -1,8 +1,7 @@
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.MultiModelUtilityLemmas
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.EfficientAllocationPayoffLemmas
 import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.MonopolyMenuTheorems
-import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.ExplicitFringeCutoffLemmas
-import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.FringeScreeningLemmas
+import MathematicalLibrary.Papers.BergemannBonattiSmolin2026.FringeGlobalCutoffs
 
 /-!
 # Primary replication batch — BBS2026
@@ -25,6 +24,9 @@ First-draft modules:
 * ExplicitFringeCutoffLemmas: equations (46), (48), pointwise candidate classification.
 * FringeScreeningLemmas: fixed-quantity type envelope, weak single crossing,
   diagonal marginal integrability, sufficient IC/IR of the MHR candidate.
+* FringeNecessaryEnvelope: necessary envelope for arbitrary IC menus.
+* FringeProfitTheorems: equation (32), rent identity, global profit comparison.
+* FringeGlobalCutoffs: existence of the open three regions under MHR.
 
 Outstanding, even if this batch compiles:
 * Proposition 3: general cost properties from Lemma 1, existence and
@@ -33,10 +35,11 @@ Outstanding, even if this batch compiles:
 * Proposition 6: discharge integrability and density representation
   for the selected schedule and admissible competitors.
 * Lemma 4: audit the zero-fringe-price boundary in the source.
-* Proposition 7: necessary envelope for arbitrary IC competitors and
-  integration of the expected-profit identity (32); global threshold
-  existence and boundary/tie conventions. Exact cutoff algebra and
-  sufficient implementability are drafted, not yet verified.
+* Proposition 7: necessary envelope, profit identity and three-region
+  theorem now drafted; verify the new modules. Discharge analytic
+  integrability obligations for the admissible mechanism class, and
+  audit exact endpoint/tie conventions (the open-region statement is
+  deliberate).
 * Lemma 2: exact-budget interpretation at zero valuation mass.
 * Final hypothesis/source audit of all results.
 * Proposition 1, Lemma 1, Proposition 4 and appendix-only results are
