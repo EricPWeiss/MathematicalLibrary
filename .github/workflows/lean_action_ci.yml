@@ -92,13 +92,13 @@ jobs:
         run: |
           set -euo pipefail
           dir=MathematicalLibrary/Papers/BergemannBonattiSmolin2026
-          for module in ScreeningReplication MonopolyProfitLemmas MonopolyMenuTheorems FringePayoffLemmas LeaderFringeOptimizationLemmas FringeThresholdLemmas ExplicitFringeCutoffLemmas FringeScreeningLemmas FringeNecessaryEnvelope FringeProfitTheorems FringeGlobalCutoffs; do
+          for module in ScreeningReplication MonopolyProfitLemmas MonopolyMenuTheorems FringePayoffLemmas LeaderFringeOptimizationLemmas FringeThresholdLemmas ExplicitFringeCutoffLemmas FringeScreeningLemmas FringeNecessaryEnvelope FringeProfitTheorems FringeGlobalCutoffs GeneralCostShapeLemmas; do
             lake env lean "$dir/$module.lean" 2>&1 | tee "$RUNNER_TEMP/$module.audit"
           done
           python3 - <<'PY'
           import os, pathlib, re
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for module in ("ScreeningReplication", "MonopolyProfitLemmas", "MonopolyMenuTheorems", "FringePayoffLemmas", "LeaderFringeOptimizationLemmas", "FringeThresholdLemmas", "ExplicitFringeCutoffLemmas", "FringeScreeningLemmas", "FringeNecessaryEnvelope", "FringeProfitTheorems", "FringeGlobalCutoffs"):
+          for module in ("ScreeningReplication", "MonopolyProfitLemmas", "MonopolyMenuTheorems", "FringePayoffLemmas", "LeaderFringeOptimizationLemmas", "FringeThresholdLemmas", "ExplicitFringeCutoffLemmas", "FringeScreeningLemmas", "FringeNecessaryEnvelope", "FringeProfitTheorems", "FringeGlobalCutoffs", "GeneralCostShapeLemmas"):
               log = (pathlib.Path(os.environ["RUNNER_TEMP"]) / (module + ".audit")).read_text()
               if "sorryAx" in log or re.search(r"declaration uses .sorry.", log):
                   raise SystemExit(f"{module}: incomplete proof")
