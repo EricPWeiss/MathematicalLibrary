@@ -48,7 +48,7 @@ theorem powerCost_lt_iff (k₁ k₂ p₁ p₂ q : ℝ)
   have he : q ^ p₁ = q ^ (p₁ - p₂) * q ^ p₂ := by
     rw [← Real.rpow_add hq, sub_add_cancel]
   unfold powerCost
-  rw [he, ← mul_assoc, mul_lt_mul_right (Real.rpow_pos_of_pos hq p₂)]
+  rw [he, ← mul_assoc, mul_lt_mul_right₀ (Real.rpow_pos_of_pos hq p₂)]
   rw [mul_comm k₁, ← lt_div_iff₀ h₁, ← crossing_power k₁ k₂ p₁ p₂ h₁ h₂ hp]
   exact Real.rpow_lt_rpow_iff hq.le
     (crossing_pos k₁ k₂ p₁ p₂ h₁ h₂).le (sub_pos.mpr hp)
@@ -60,7 +60,7 @@ theorem powerCost_gt_iff (k₁ k₂ p₁ p₂ q : ℝ)
   have he : q ^ p₁ = q ^ (p₁ - p₂) * q ^ p₂ := by
     rw [← Real.rpow_add hq, sub_add_cancel]
   unfold powerCost
-  rw [he, ← mul_assoc, mul_lt_mul_right (Real.rpow_pos_of_pos hq p₂)]
+  rw [he, ← mul_assoc, mul_lt_mul_right₀ (Real.rpow_pos_of_pos hq p₂)]
   rw [mul_comm k₁, ← div_lt_iff₀ h₁, ← crossing_power k₁ k₂ p₁ p₂ h₁ h₂ hp]
   exact Real.rpow_lt_rpow_iff
     (crossing_pos k₁ k₂ p₁ p₂ h₁ h₂).le hq.le (sub_pos.mpr hp)
@@ -88,7 +88,8 @@ theorem powerCost_hasDerivAt_zero (κ β : ℝ) (hβ : 1 < β) :
     HasDerivAt (powerCost κ β) 0 0 := by
   have h := (Real.hasDerivAt_rpow_const
     (x := 0) (p := β) (Or.inr hβ.le)).const_mul κ
-  simpa [powerCost, Real.zero_rpow (ne_of_gt (sub_pos.mpr hβ))] using h
+  unfold powerCost
+  convert h using 1 <;> simp [Real.zero_rpow (ne_of_gt (sub_pos.mpr hβ))]
 
 theorem marginalCost_lt_iff (κ₁ κ₂ β₁ β₂ q : ℝ)
     (h₁ : 0 < κ₁) (h₂ : 0 < κ₂) (hβ₂ : 1 < β₂)
@@ -144,14 +145,21 @@ theorem lowerInteriority_fails {N : ℕ} (κ β : Fin N → ℝ) (H h : ℝ → 
   intro hi
   have hd : HasDerivWithinAt (combinedValue (bbsPrimitives κ β H h) n)
       0 actionSet 0 := by
+    have hfun : combinedValue (bbsPrimitives κ β H h) n =
+        -powerCost (κ n) (β n) := by
+      funext a
+      exact combinedValue_eq κ β H h n a
+    rw [hfun]
     have hd' := (powerCost_hasDerivAt_zero (κ n) (β n) hβ).neg
-    simpa [combinedValue, bbsPrimitives] using
+    simpa only [neg_zero] using
       (hd'.hasDerivWithinAt (s := actionSet))
   have hu : UniqueDiffWithinAt ℝ actionSet 0 := by
     unfold actionSet
     exact uniqueDiffWithinAt_Ici (0 : ℝ)
   have he := hd.derivWithin hu
   have ht := hi n
+  change 1 / h 0 < derivWithin (combinedValue (bbsPrimitives κ β H h) n)
+    actionSet 0 at ht
   rw [he] at ht
   exact (not_lt_of_ge (one_div_pos.mpr hh).le) ht
 
@@ -164,7 +172,9 @@ theorem strictFirmOrdering_fails_of_crossing {N : ℕ} (κ β : Fin N → ℝ)
     (hc : powerCost (κ i) (β i) q < powerCost (κ j) (β j) q) :
     ¬ StrictFirmOrdering (bbsPrimitives κ β H h) := by
   intro ho
-  have hh := ho i j hij 0 q (le_refl 0) hq.le hq
+  have hzero : (0 : ℝ) ∈ actionSet := by simp [actionSet]
+  have hqmem : q ∈ actionSet := by simpa [actionSet] using hq.le
+  have hh := ho i j hij 0 q hzero hqmem hq
   change -powerCost (κ i) (β i) q - -powerCost (κ i) (β i) 0 <
     -powerCost (κ j) (β j) q - -powerCost (κ j) (β j) 0 at hh
   have hz₁ : powerCost (κ i) (β i) 0 = 0 := by
