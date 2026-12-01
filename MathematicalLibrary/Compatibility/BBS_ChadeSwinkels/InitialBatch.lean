@@ -1,6 +1,6 @@
 import MathematicalLibrary.Papers.ChadeSwinkels2021.Assumptions
 import MathematicalLibrary.Papers.ChadeSwinkels2021.IncentiveCompatibility
-import MathematicalLibrary.Papers.ChadeSwinkels2021.Equilibrium
+import MathematicalLibrary.Papers.ChadeSwinkels2021.SortingCore
 import MathematicalLibrary.Compatibility.BBS_ChadeSwinkels.Obstructions
 
 /-!
