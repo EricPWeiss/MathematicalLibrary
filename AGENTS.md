@@ -33,3 +33,16 @@ The sole current objective is faithful Lean 4 replication of published mathemati
 ## Current BBS priority
 
 Complete Lemma 3 using Appendix A's separate inference and fine-tuning unit-cost indices, separate homogeneous scaling, reduced scalar minimization, explicit optimal outputs and token allocations, cost formula, and the zero-degree fine-tuning case. The alternative joint-scaling proof is not a dependency of REP. Boundary regularity requirements must be explicit. Continue replicating the published results; do not begin any extension unless separately authorized.
+
+## Branch scope: research/chade-swinkels-2021
+
+The researcher has authorized a separate first-stage CS2021 replication and
+BBS–CS compatibility investigation. On this branch, use the original CS
+Section 3 primitives and assumptions, preserve the original institutions,
+reuse verified scalar screening, and isolate the local sorting argument.
+BRIDGE deductions about cost crossings and failed hypotheses are explicitly
+permitted in the separate Compatibility directory. No new oligopoly game,
+ALT, GEN, or EXT proof is authorized yet. Do not edit the BBS replication
+or pinned dependencies. For local verification, use
+`lake build "+MathematicalLibrary.Compatibility.BBS_ChadeSwinkels.InitialBatch"`.
+The earlier BBS branch remains the verified reference checkpoint.
