@@ -40,19 +40,21 @@ theorem transfer_surplus_roundtrip {N : ℕ} (E : Environment N) (m : Menu) :
     toTransferMenu E (toSurplusMenu E m) = m := by
   cases m with
   | mk a t =>
+    change Menu.mk a (fun θ => agentValue E (a θ) θ -
+      (agentValue E (a θ) θ - t θ)) = Menu.mk a t
     congr 1
     funext θ
-    unfold toTransferMenu toSurplusMenu surplus agentPayoff
-    simp
+    ring
 
 theorem surplus_transfer_roundtrip {N : ℕ} (E : Environment N) (m : SurplusMenu) :
     toSurplusMenu E (toTransferMenu E m) = m := by
   cases m with
   | mk a v =>
+    change SurplusMenu.mk a (fun θ => agentValue E (a θ) θ -
+      (agentValue E (a θ) θ - v θ)) = SurplusMenu.mk a v
     congr 1
     funext θ
-    unfold toTransferMenu toSurplusMenu surplus agentPayoff
-    simp
+    ring
 
 theorem surplus_eq_scalar {N : ℕ} (E : Environment N) (m : Menu) (θ : ℝ) :
     surplus E m θ = θ * m.action θ - netTransfer E m θ := by
