@@ -48,7 +48,16 @@ theorem powerCost_lt_iff (k₁ k₂ p₁ p₂ q : ℝ)
   have he : q ^ p₁ = q ^ (p₁ - p₂) * q ^ p₂ := by
     rw [← Real.rpow_add hq, sub_add_cancel]
   unfold powerCost
-  rw [he, ← mul_assoc, mul_lt_mul_right₀ (Real.rpow_pos_of_pos hq p₂)]
+  rw [he, ← mul_assoc]
+  have hpos : 0 < q ^ p₂ := Real.rpow_pos_of_pos hq p₂
+  have cancelRight (a b : ℝ) : a * q ^ p₂ < b * q ^ p₂ ↔ a < b := by
+    constructor
+    · intro hab
+      by_contra hn
+      exact (not_lt_of_ge (mul_le_mul_of_nonneg_right (le_of_not_gt hn) hpos.le)) hab
+    · intro hab
+      exact mul_lt_mul_of_pos_right hab hpos
+  rw [cancelRight]
   rw [mul_comm k₁, ← lt_div_iff₀ h₁, ← crossing_power k₁ k₂ p₁ p₂ h₁ h₂ hp]
   exact Real.rpow_lt_rpow_iff hq.le
     (crossing_pos k₁ k₂ p₁ p₂ h₁ h₂).le (sub_pos.mpr hp)
@@ -60,7 +69,16 @@ theorem powerCost_gt_iff (k₁ k₂ p₁ p₂ q : ℝ)
   have he : q ^ p₁ = q ^ (p₁ - p₂) * q ^ p₂ := by
     rw [← Real.rpow_add hq, sub_add_cancel]
   unfold powerCost
-  rw [he, ← mul_assoc, mul_lt_mul_right₀ (Real.rpow_pos_of_pos hq p₂)]
+  rw [he, ← mul_assoc]
+  have hpos : 0 < q ^ p₂ := Real.rpow_pos_of_pos hq p₂
+  have cancelRight (a b : ℝ) : a * q ^ p₂ < b * q ^ p₂ ↔ a < b := by
+    constructor
+    · intro hab
+      by_contra hn
+      exact (not_lt_of_ge (mul_le_mul_of_nonneg_right (le_of_not_gt hn) hpos.le)) hab
+    · intro hab
+      exact mul_lt_mul_of_pos_right hab hpos
+  rw [cancelRight]
   rw [mul_comm k₁, ← div_lt_iff₀ h₁, ← crossing_power k₁ k₂ p₁ p₂ h₁ h₂ hp]
   exact Real.rpow_lt_rpow_iff
     (crossing_pos k₁ k₂ p₁ p₂ h₁ h₂).le hq.le (sub_pos.mpr hp)
