@@ -85,7 +85,7 @@ theorem retained_profit_nonneg {N : ℕ} (E : Environment N) (n : Fin N)
   have hR : IsClosed R := isClosed_Ici.prod isClosed_univ
   have hcont : ContinuousOn (contractProfit E n) R := contractProfit_continuousOn E n hV
   have hclosed : IsClosed (R ∩ contractProfit E n ⁻¹' Ici 0) :=
-    hR.isClosed_inter_preimage hcont isClosed_Ici
+    hcont.preimage_isClosed_of_isClosed hR isClosed_Ici
   have hs : contractOf E m '' safeTypes E n m ⊆ R ∩ contractProfit E n ⁻¹' Ici 0 := by
     rintro d ⟨θ, hθ, rfl⟩
     refine ⟨⟨m.property.1 θ hθ.1, mem_univ _⟩, ?_⟩
