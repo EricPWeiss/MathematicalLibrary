@@ -46,3 +46,16 @@ ALT, GEN, or EXT proof is authorized yet. Do not edit the BBS replication
 or pinned dependencies. For local verification, use
 `lake build "+MathematicalLibrary.Compatibility.BBS_ChadeSwinkels.InitialBatch"`.
 The earlier BBS branch remains the verified reference checkpoint.
+
+## Authorized extension scope, 2026-12-02
+
+The researcher has now explicitly authorized the focused crossing-cost
+extension. This supersedes the earlier prohibition on GEN/EXT for this
+branch only. Preserve the verified BBS and CS base code. Keep the new
+GEN/EXT application under Research/CrossingCostScreening. Document any
+technical alternative to the source proofs; in particular, the new AE
+no-poaching result is not a faithful pointwise replication of Proposition 3.
+Build target: MathematicalLibrary.Research.CrossingCostScreening.Main.
+No merge to main, dependency changes, or claims of verification without
+a successful build and axiom audit. No claims of equilibrium existence
+or novelty absent separate proof and literature audit.
