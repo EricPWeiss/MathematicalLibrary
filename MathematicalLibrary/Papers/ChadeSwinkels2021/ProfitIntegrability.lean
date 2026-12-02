@@ -74,8 +74,7 @@ theorem winningProbability_measurable {N : ℕ} (E : Environment N)
       (fun θ : typeSet => ∑ j : Fin N,
         if j ∈ winningFirms E s θ.val then (1 : ℝ) else 0) := by
     funext θ
-    rw [← Finset.sum_filter]
-    simp
+    rw [← Finset.sum_filter] <;> simp
   have hm : Measurable (fun θ : typeSet => ((winningFirms E s θ.val).card : ℝ)) := by
     rw [hc]
     apply Finset.measurable_fun_sum
