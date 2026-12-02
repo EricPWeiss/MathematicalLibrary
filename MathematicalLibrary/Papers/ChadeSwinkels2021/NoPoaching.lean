@@ -188,8 +188,7 @@ theorem pooled_deviation_bound {N : ℕ} (E : Environment N) (s : Profile E)
       rw [deviate_other s n j _ hj, deviate_self, raiseSurplus_utility, hsurplus]
       linarith only [hm θ hθ j,hε]
     rw [max_eq_right hs,hprofit,hw,mul_one]
-    ring_nf
-    exact le_rfl
+    ring_nf <;> exact le_rfl
   · rw [max_eq_left (le_of_not_ge hs),zero_mul]
     have h : -ε ≤ (transactionProfit E n p θ - ε) * winningProbability E d n θ := by
       have h1 := mul_nonneg (hp θ hθ) hprob
@@ -210,7 +209,8 @@ theorem nash_dominates_pooledBound {N : ℕ} (E : Environment N) (s : Profile E)
   let A := ∫ θ in (0 : ℝ)..1, pooledBound E n m θ
   let H := ∫ θ in (0 : ℝ)..1, E.h θ
   have hI := pooledBound_integrable E n m hV hc
-  have hH := hc.intervalIntegrable_of_Icc (by norm_num : (0 : ℝ) ≤ 1)
+  have hH : IntervalIntegrable E.h volume 0 1 :=
+    hc.intervalIntegrable_of_Icc (by norm_num : (0 : ℝ) ≤ 1)
   have hεbound (ε : ℝ) (hε : 0 < ε) : A - ε * H ≤ expectedProfit E s n := by
     have hi := hI.sub (hH.const_mul ε)
     have hj := profitIntegrable_of_continuous E (deviate s n (raiseSurplus E p ε)) n hV hc
@@ -303,7 +303,7 @@ theorem nash_noPoachingAE {N : ℕ} (E : Environment N) (s : Profile E)
     by_contra hn
     exact hθ ((hcmp θ ⟨hx.1.le,hx.2⟩).2 j hne' hj (lt_of_not_ge hn))
   unfold NoPoachingAE
-  exact (ae_all_iff).2 heach
+  exact ae_all_iff.2 heach
 
 end
 end ChadeSwinkels2021
