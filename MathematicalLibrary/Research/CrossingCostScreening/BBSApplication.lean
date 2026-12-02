@@ -133,6 +133,56 @@ theorem reversed_assignments_at_crossing {N : ℕ} (κ β : Fin N → ℝ)
     rw [ey]
     exact he
 
+/-- Among transactions yielding strictly positive profit to the
+higher-indexed firm, reverse sorting is impossible, even allowing
+zero quality for other types. -/
+theorem positiveProfit_no_reverse {N : ℕ} (κ β : Fin N → ℝ)
+    (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
+    (i j : Fin N) (hij : i < j)
+    (hκi : 0 < κ i) (hκj : 0 < κ j)
+    (hβi : 1 < β i) (hβj : 1 < β j) (hb : β j < β i)
+    (x y : ℝ) (hxy : x < y)
+    (hx : GoodType (bbsPrimitives κ β H h) s x)
+    (hy : GoodType (bbsPrimitives κ β H h) s y)
+    (hj : j ∈ winningFirms (bbsPrimitives κ β H h) s x)
+    (hi : i ∈ winningFirms (bbsPrimitives κ β H h) s y)
+    (hp : 0 < transactionProfit (bbsPrimitives κ β H h) j (s j) x) :
+    False := by
+  by_cases hq : 0 < (s j).val.action x
+  · have he := reversed_assignments_at_crossing κ β H h s i j hij
+      hκi hκj hb x y hxy hx hy hj hi hq
+    have hz : transactionProfit (bbsPrimitives κ β H h) j (s j) x = 0 := he.2.2.1
+    linarith only [hp,hz]
+  · have hz : (s j).val.action x = 0 :=
+      le_antisymm (le_of_not_gt hq) ((s j).property.1 x hx.1)
+    have ht := zero_quality_zero_transfer κ β H h s x hx j i (ne_of_lt hij)
+      hj hβj hβi hz
+    unfold transactionProfit at hp
+    rw [BBSChadeSwinkels.firmPayoff_eq,hz,ht] at hp
+    simp [powerCost,Real.zero_rpow (ne_of_gt (by linarith : 0 < β j))] at hp
+
+/-- Economic corollary: on a common full-measure set, profitable
+transactions cannot reverse the ordering of firm exponents. -/
+theorem bbs_nash_positiveProfit_sorting {N : ℕ} (κ β : Fin N → ℝ)
+    (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
+    (hne : IsNash (bbsPrimitives κ β H h) s)
+    (hκ : ∀ i, 0 < κ i) (hb : ∀ i, 1 < β i)
+    (horder : ∀ i j, i < j → β j < β i)
+    (hc : ContinuousOn h typeSet) (hh : ∀ θ ∈ typeSet, 0 < h θ) :
+    ∃ G : Set ℝ, (∀ᵐ θ ∂volume.restrict (Ioc (0 : ℝ) 1), θ ∈ G) ∧
+      ∀ x y, x ∈ G → y ∈ G → x < y → ∀ i j : Fin N, i < j →
+        j ∈ winningFirms (bbsPrimitives κ β H h) s x →
+        i ∈ winningFirms (bbsPrimitives κ β H h) s y →
+        transactionProfit (bbsPrimitives κ β H h) j (s j) x = 0 := by
+  refine ⟨{θ | GoodType (bbsPrimitives κ β H h) s θ},
+    ae_goodType_of_nash _ s hne (bbs_continuous_combinedValue κ β H h hb) hc hh, ?_⟩
+  intro x y hx hy hxy i j hij hj hi
+  have hn := hx.2.1 j hj
+  apply le_antisymm _ hn
+  by_contra hp
+  exact positiveProfit_no_reverse κ β H h s i j hij (hκ i) (hκ j)
+    (hb i) (hb j) (horder i j hij) x y hxy hx hy hj hi (lt_of_not_ge hp)
+
 end
 end CrossingCostScreening
 
@@ -143,3 +193,6 @@ end CrossingCostScreening
 #print axioms CrossingCostScreening.equal_cost_zero_profit
 #print axioms CrossingCostScreening.zero_quality_zero_transfer
 #print axioms CrossingCostScreening.reversed_assignments_at_crossing
+
+#print axioms CrossingCostScreening.positiveProfit_no_reverse
+#print axioms CrossingCostScreening.bbs_nash_positiveProfit_sorting
