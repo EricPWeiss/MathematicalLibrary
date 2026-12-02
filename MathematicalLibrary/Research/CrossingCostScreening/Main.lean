@@ -1,5 +1,5 @@
 import MathematicalLibrary.Compatibility.BBS_ChadeSwinkels.InitialBatch
-import MathematicalLibrary.Research.CrossingCostScreening.BBSApplication
+import MathematicalLibrary.Research.CrossingCostScreening.Examples
 
 /-!
 # Crossing-cost screening: combined replication and extension build target
@@ -16,6 +16,8 @@ Main results:
 * CrossingCostScreening.bbs_nash_sorting
 * CrossingCostScreening.reversed_assignments_at_crossing
 * CrossingCostScreening.bbs_profit_bound
+* CrossingCostScreening.bbs_nash_positiveProfit_sorting
+* CrossingCostScreening.example_strict_weakening
 
 The economic extension is a necessary equilibrium property in the exclusive
 game, not an existence/uniqueness result or a multi-homing equilibrium.
