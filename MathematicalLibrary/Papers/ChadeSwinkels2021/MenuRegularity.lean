@@ -30,7 +30,8 @@ theorem supporting_line_le {N : ℕ} (E : Environment N) (m : Strategy E)
     (x y : ℝ) (hx : x ∈ typeSet) (hy : y ∈ typeSet) :
     surplus E m.val y + (x-y) * m.val.action y ≤ surplus E m.val x := by
   have h := m.property.2 x hx y hy
-  unfold surplus agentPayoff agentValue at *
+  unfold surplus agentPayoff agentValue
+  unfold agentPayoff agentValue at h
   linarith only [h]
 
 theorem surplus_mono {N : ℕ} (E : Environment N) (m : Strategy E) :
