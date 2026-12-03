@@ -48,7 +48,8 @@ theorem winningProbability_pos_iff {N : ℕ} (E : Environment N)
   classical
   unfold winningProbability
   split_ifs with h
-  · simp [h] <;> exact ⟨n, h⟩
+  · simp only [one_div, inv_pos, Nat.cast_pos, Finset.card_pos]
+    exact ⟨n, h⟩
   · simp [h]
 
 theorem winning_set_measurable {N : ℕ} (E : Environment N) (s : Profile E)
@@ -72,7 +73,7 @@ theorem winningProbability_measurable {N : ℕ} (E : Environment N)
       (fun θ : typeSet => ∑ j : Fin N,
         if j ∈ winningFirms E s θ.val then (1 : ℝ) else 0) := by
     funext θ
-    rw [← Finset.sum_filter] <;> simp
+    rw [← Finset.sum_filter]; simp
   have hm : Measurable (fun θ : typeSet => ((winningFirms E s θ.val).card : ℝ)) := by
     rw [hc]
     apply Finset.measurable_fun_sum
@@ -176,7 +177,7 @@ theorem profitIntegrable_of_continuous {N : ℕ} (E : Environment N)
     exact mul_le_mul hmul hd (abs_nonneg _) hB
   have hi : IntegrableOn (profitIntegrand E s n) typeSet volume := by
     have hc : Integrable (fun _ : ℝ => K) (volume.restrict typeSet) := by
-      haveI : IsFiniteMeasure (volume.restrict typeSet) := by
+      have : IsFiniteMeasure (volume.restrict typeSet) := by
         unfold typeSet
         infer_instance
       exact integrable_const K
