@@ -64,9 +64,10 @@ theorem exists_pooled_strategy {N : ℕ} (E : Environment N) (s : Profile E)
   intro θ hθ
   refine ⟨(winning_iff E s (k θ) θ).1 (hw θ), ⟨k θ,hw θ,rfl⟩, ?_⟩
   intro j hj
-  have h := (hk θ).2 j hj
-  rw [contractOf_profit] at h
-  exact h
+  rw [← contractOf_profit E n p θ]
+  change contractProfit E n (contractOf E (s j) θ) ≤
+    contractProfit E n (contractOf E (s (k θ)) θ)
+  exact (hk θ).2 j hj
 
 def raiseSurplus {N : ℕ} (E : Environment N) (m : Strategy E) (ε : ℝ) : Strategy E :=
   ⟨⟨m.val.action, fun θ => m.val.transfer θ - ε⟩, by
