@@ -48,9 +48,7 @@ theorem winningProbability_pos_iff {N : ℕ} (E : Environment N)
   classical
   unfold winningProbability
   split_ifs with h
-  · have hc : 0 < (winningFirms E s θ).card := Finset.card_pos.mpr ⟨n,h⟩
-    have hp : (0 : ℝ) < ((winningFirms E s θ).card : ℝ) := by exact_mod_cast hc
-    simp [h, one_div_pos.mpr hp]
+  · simp [h] <;> exact ⟨n, h⟩
   · simp [h]
 
 theorem winning_set_measurable {N : ℕ} (E : Environment N) (s : Profile E)
@@ -125,6 +123,8 @@ theorem transactionProfit_bounded {N : ℕ} (E : Environment N) (n : Fin N)
   refine ⟨B, by dsimp [B]; positivity, ?_⟩
   intro θ hθ
   have h1 := hmax (show m.val.action θ ∈ Icc 0 A from action_bounds E m θ hθ)
+  change |combinedValue E n (m.val.action θ)| ≤
+    |combinedValue E n a| at h1
   have h2 := netTransfer_bounds E m θ hθ
   have hb : |netTransfer E m.val θ| ≤
       |surplus E m.val 1| + |A - surplus E m.val 0| := by
