@@ -60,8 +60,9 @@ theorem ae_goodType_of_nash {N : ℕ} (E : Environment N) (s : Profile E)
 
 theorem efficientFirm_at_goodType {N : ℕ} (E : Environment N) (s : Profile E)
     (θ : ℝ) (hg : GoodType E s θ) (i : Fin N) (hi : i ∈ winningFirms E s θ) :
-    EfficientFirmAt E i (s i).val.action θ := by
+    EfficientFirmAt E i ((s i).val.action θ) := by
   intro j
+  change E.V j ((s i).val.action θ) ≤ E.V i ((s i).val.action θ)
   by_cases hj : j = i
   · subst j
     exact le_rfl
