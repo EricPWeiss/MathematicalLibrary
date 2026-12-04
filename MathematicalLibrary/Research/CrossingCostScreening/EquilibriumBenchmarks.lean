@@ -31,9 +31,9 @@ def identicalEnvironment : Environment 2 :=
 
 theorem identicalCost (i : Fin 2) (q : ℝ) :
     powerCost (identicalKappa i) (identicalBeta i) q = q ^ (2 : ℕ) / 2 := by
-  change (1/2 : ℝ) * q ^ ((2 : ℕ) : ℝ) = q ^ (2 : ℕ) / 2
-  rw [Real.rpow_natCast]
-  ring
+  have hb : identicalBeta i = ((2 : ℕ) : ℝ) := by norm_num [identicalBeta]
+  rw [powerCost, hb, Real.rpow_natCast]
+  norm_num [identicalKappa] <;> ring
 
 /-- Cost-price first-best menu. IC follows from completing the square. -/
 def identicalStrategy : Strategy identicalEnvironment :=
