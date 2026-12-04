@@ -1,8 +1,9 @@
 # Crossing-cost screening — proposed theoretical extension
 
-Status: mathematical proof draft committed 2026-12-02; Lean compilation
-and axiom verification pending. The 33-declaration base checkpoint
-fc6f490 is locally verified. Do not equate this new draft with a clean build.
+Status: the original extension built locally (9090 jobs, 22 reported
+extension theorem axiom audits clean). New scalar-type and convexification
+modules added 2026-12-04 await compilation and axiom audit; the linter
+cleanup also needs a regression build.
 
 ## Economic model
 
@@ -74,3 +75,34 @@ $LASTEXITCODE
 All new public theorem declarations carry individual #print axioms checks.
 Require exit code 0 and no sorryAx/custom axioms before reporting verified.
 Build failures, if any, must be repaired without silently changing hypotheses.
+
+## Scalar bridge and convexification (2026-12-04)
+
+- Compatibility/BBS_ChadeSwinkels/ScalarTypeBridge.lean: BBS Proposition 2
+  and Eq. (7), applied to every provider with the same inference exponent.
+  Different token dimensions and fine-tuning technologies are allowed.
+  Payoff and pairwise contract-choice equivalence, scalar type bounds,
+  pushforward support, and realization by constant buyer profiles.
+  The population aggregator's measurability and the scalar law's positive
+  continuous density are explicit assumptions; neither is implied by
+  technology. This is the exclusive-contract payoff/type bridge, not
+  equivalence to the BBS multi-homing game or a proof of equilibrium
+  existence. The production-cost reductions remain in the BBS modules.
+
+- Convexification.lean: supporting-price certificates, a strict midpoint
+  chord obstruction and a quantitative first-best surplus loss bound.
+  The new Nash deviation lemma shows that if a provider can generate
+  match surplus strictly above pooled buyer utility at a positive type,
+  its equilibrium expected profit is strictly positive (a constant IC
+  contract suffices on an interval of positive measure). Hence a realized
+  strict midpoint chord gap at a good type implies positive expected
+  profit for at least one of the chord endpoint providers. If every
+  firm earns zero expected profit, the realized cost has an affine
+  support at the consumer's type. This is a conditional contact theorem,
+  not a claim that such equilibria exist. A concrete constant-menu
+  profile satisfies PP, NP, and IC at a noncontact quality but is not
+  Nash. Unconditional Nash convex-envelope contact or a genuine Nash
+  counterexample remains open.
+
+These are draft proofs, with axiom audits, included in Main.lean.
+No existing economic hypotheses or theorem statements were changed.
