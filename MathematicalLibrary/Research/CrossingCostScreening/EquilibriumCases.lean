@@ -145,7 +145,7 @@ theorem interval_relevance_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
     have hle : μ (Ioc l u) ≤ μ {θ | ¬ GoodType (bbsPrimitives κ β H h) s θ} :=
       measure_mono hbad
     rw [hg] at hle
-    exact hpos (le_antisymm hle (zero_le _))
+    exact hpos (le_antisymm hle bot_le)
   obtain ⟨θ,hθ,hgθ⟩ := hex
   exact relevance_goodType_positiveProfit κ β H h s hne hβ hc hh
     n m hmn θ r (hsub hθ) hgθ hr (hrel θ hθ)
