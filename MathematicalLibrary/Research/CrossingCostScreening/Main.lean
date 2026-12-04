@@ -1,13 +1,14 @@
 import MathematicalLibrary.Compatibility.BBS_ChadeSwinkels.InitialBatch
 import MathematicalLibrary.Compatibility.BBS_ChadeSwinkels.ScalarTypeBridge
-import MathematicalLibrary.Research.CrossingCostScreening.Convexification
+import MathematicalLibrary.Research.CrossingCostScreening.EquilibriumBenchmarks
 
 /-!
 # Crossing-cost screening: combined replication and extension build target
 
 The original crossing-cost sorting extension previously built locally
 with all 22 reported extension theorem audits clean (9090 build jobs).
-The new scalar bridge and convexification modules await compilation.
+The new scalar bridge, convexification and equilibrium case modules
+await compilation.
 All new public theorem declarations carry individual axiom audits.
 
 Main results:
@@ -27,6 +28,10 @@ Main results:
 * CrossingCostScreening.midpoint_gap_positiveProfit
 * CrossingCostScreening.zeroIndustryProfit_costSupport
 * CrossingCostScreening.gapProfile_not_nash
+* CrossingCostScreening.interval_relevance_positiveProfit
+* CrossingCostScreening.two_nash_both_positive
+* CrossingCostScreening.identical_nash (benchmark only)
+* CrossingCostScreening.cubic_quadratic_boundary_obstruction (conditional)
 
 The economic extension is a necessary equilibrium property in the exclusive
 game, not an existence/uniqueness result or a multi-homing equilibrium.
