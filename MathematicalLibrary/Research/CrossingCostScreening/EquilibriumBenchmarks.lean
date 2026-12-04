@@ -31,8 +31,8 @@ def identicalEnvironment : Environment 2 :=
 
 theorem identicalCost (i : Fin 2) (q : ℝ) :
     powerCost (identicalKappa i) (identicalBeta i) q = q ^ (2 : ℕ) / 2 := by
-  unfold identicalKappa identicalBeta powerCost
-  rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  change (1/2 : ℝ) * q ^ ((2 : ℕ) : ℝ) = q ^ (2 : ℕ) / 2
+  rw [Real.rpow_natCast]
   ring
 
 /-- Cost-price first-best menu. IC follows from completing the square. -/
@@ -46,7 +46,7 @@ def identicalStrategy : Strategy identicalEnvironment :=
         r θ (r ^ 2 / 2) ≤
         agentPayoff (bbsPrimitives identicalKappa identicalBeta id (fun _ => 1))
           θ θ (θ ^ 2 / 2)
-      rw [buyerPayoff_eq,buyerPayoff_eq]
+      simp only [buyerPayoff_eq]
       nlinarith only [sq_nonneg (r-θ)]⟩
 
 def identicalProfile : Profile identicalEnvironment := fun _ => identicalStrategy
@@ -145,7 +145,12 @@ theorem cubic_quadratic_boundary_obstruction
     calc
       _ = (κ * c) * c := by ring
       _ = _ := by rw [hcross]
-  nlinarith only [hl,hh,he,hio1,hio2,hx]
+  have hlow : 2 * x ≤ 3 * (κ * c ^ 2) := by
+    nlinarith only [hl, hio1]
+  have hhigh : 2 * (k * c) ≤ 2 * x - 1 := by
+    nlinarith only [hh, hio2]
+  rw [he] at hlow
+  linarith only [hlow, hhigh, hx]
 
 end
 end CrossingCostScreening
