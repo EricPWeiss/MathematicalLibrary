@@ -16,8 +16,7 @@ profit for both providers. This rules out the zero-industry-profit
 branches, not equilibrium existence itself. Contact with the lower
 convex envelope in the positive-profit branches remains open.
 
-The duplicate proof of the constant-deviation estimate keeps the
-previous uncompiled file unchanged; it can be refactored after audit.
+The shared constant-deviation estimate is imported from Convexification.
 All new proofs pending local compilation.
 -/
 
@@ -27,109 +26,8 @@ open ChadeSwinkels2021 BBSChadeSwinkels
 namespace CrossingCostScreening
 noncomputable section
 
-/-- A constant contract with a positive margin that strictly beats
-every rival at a positive type implies positive equilibrium profit. -/
-theorem rival_surplus_bound_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
-    (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
-    (hne : IsNash (bbsPrimitives κ β H h) s)
-    (hβ : ∀ i, 1 < β i)
-    (hc : ContinuousOn h typeSet) (hh : ∀ θ ∈ typeSet, 0 < h θ)
-    (n : Fin N) (θ r u : ℝ) (hθ : θ ∈ Ioc (0 : ℝ) 1)
-    (hr : 0 ≤ r)
-    (hbound : ∀ k : Fin N, k ≠ n →
-      surplus (bbsPrimitives κ β H h) (s k).val θ ≤ u)
-    (hstrict : u < θ * r - powerCost (κ n) (β n) r) :
-    0 < expectedProfit (bbsPrimitives κ β H h) s n := by
-  let E := bbsPrimitives κ β H h
-  let c := powerCost (κ n) (β n) r
-  change u < θ * r - c at hstrict
-  let ε := (θ * r - c - u) / 2
-  have hε : 0 < ε := by dsimp [ε]; linarith only [hstrict]
-  let p := c + ε
-  have hp : 0 < p - c := by dsimp [p]; linarith only [hε]
-  have hmargin : θ * r - p = u + ε := by dsimp [p, ε]; ring
-  let δ := min (θ / 2) (ε / (2 * (r + 1)))
-  have hδ : 0 < δ :=
-    lt_min (div_pos hθ.1 (by norm_num))
-      (div_pos hε (by linarith only [hr]))
-  have hδθ : δ ≤ θ / 2 := min_le_left _ _
-  have hδeps : δ ≤ ε / (2 * (r + 1)) := min_le_right _ _
-  have hδmul : δ * (2 * (r + 1)) ≤ ε :=
-    (le_div_iff₀ (by linarith only [hr] : 0 < 2 * (r + 1))).1 hδeps
-  have hδr : δ * r < ε := by
-    have hprod : 0 ≤ δ * r := mul_nonneg hδ.le hr
-    nlinarith only [hδmul,hδ,hε,hprod]
-  have hθtype : θ ∈ typeSet := ⟨hθ.1.le,hθ.2⟩
-  let d : Strategy E := constantStrategy E r p hr
-  let z : Profile E := deviate s n d
-  have hsub : Ioc (θ - δ) θ ⊆ Ioc (0 : ℝ) 1 := by
-    intro x hx
-    exact ⟨by linarith only [hx.1,hδθ,hθ.1], hx.2.trans hθ.2⟩
-  have hwin (x : ℝ) (hx : x ∈ Ioc (θ - δ) θ) :
-      winningProbability E z n x = 1 := by
-    apply wins_alone_of_strict E z n x
-    intro k hk
-    change surplus E (deviate s n d k).val x <
-      surplus E (deviate s n d n).val x
-    rw [deviate_other s n k d hk, deviate_self]
-    change surplus E (s k).val x < agentPayoff E r x p
-    change surplus E (s k).val x <
-      agentPayoff (bbsPrimitives κ β H h) r x p
-    rw [buyerPayoff_eq]
-    have hx' := hsub hx
-    have hmono := surplus_mono E (s k) (show x ∈ typeSet from
-      ⟨hx'.1.le,hx'.2⟩) hθtype hx.2
-    have hmax := hbound k hk
-    have hleft : (θ - x) * r ≤ δ * r :=
-      mul_le_mul_of_nonneg_right (by linarith only [hx.1]) hr
-    linarith only [hmono,hmax,hleft,hδr,hmargin]
-  have hfun (x : ℝ) :
-      profitIntegrand E z n x = (p-c) * winningProbability E z n x * h x := by
-    unfold profitIntegrand
-    change firmPayoff (bbsPrimitives κ β H h) n
-      ((deviate s n d n).val.action x) ((deviate s n d n).val.transfer x) *
-        winningProbability E z n x * h x = _
-    rw [deviate_self]
-    change firmPayoff (bbsPrimitives κ β H h) n r p *
-      winningProbability E z n x * h x = _
-    rw [firmPayoff_eq]
-  have hnonneg : (fun _ : ℝ => (0 : ℝ)) ≤ᵐ[volume.restrict (Ioc (0 : ℝ) 1)]
-      profitIntegrand E z n := by
-    apply ae_restrict_of_forall_mem measurableSet_Ioc
-    intro x hx
-    rw [hfun]
-    exact mul_nonneg (mul_nonneg hp.le (winningProbability_nonneg E z n x))
-      (hh x ⟨hx.1.le,hx.2⟩).le
-  have hstrictset : Ioc (θ - δ) θ ⊆
-      {x | (fun _ : ℝ => (0 : ℝ)) x < profitIntegrand E z n x} := by
-    intro x hx
-    change 0 < profitIntegrand E z n x
-    rw [hfun, hwin x hx, mul_one]
-    have hx' := hsub hx
-    exact mul_pos hp (hh x ⟨hx'.1.le,hx'.2⟩)
-  have hmeasure : volume.restrict (Ioc (0 : ℝ) 1) (Ioc (θ - δ) θ) ≠ 0 := by
-    rw [Measure.restrict_apply measurableSet_Ioc, inter_eq_left.mpr hsub, Real.volume_Ioc]
-    exact ne_of_gt (ENNReal.ofReal_pos.mpr (by linarith only [hδ]))
-  have hnezero : volume.restrict (Ioc (0 : ℝ) 1)
-      {x | (fun _ : ℝ => (0 : ℝ)) x < profitIntegrand E z n x} ≠ 0 := by
-    intro he
-    have hle := measure_mono (μ := volume.restrict (Ioc (0 : ℝ) 1)) hstrictset
-    rw [he] at hle
-    exact hmeasure (le_antisymm hle bot_le)
-  have hi := profitIntegrable_of_continuous E z n
-    (bbs_continuous_combinedValue κ β H h hβ n) hc
-  have hzint : IntervalIntegrable (fun _ : ℝ => (0 : ℝ)) volume 0 1 := by simp
-  have hs := intervalIntegral.integral_lt_integral_of_ae_le_of_measure_setOfPred_lt_ne_zero
-    (by norm_num : (0 : ℝ) ≤ 1) hzint hi hnonneg hnezero
-  have hpos : 0 < expectedProfit E z n := by
-    simpa [expectedProfit] using hs
-  have hbr := hne n d
-  change expectedProfit E z n ≤ expectedProfit E s n at hbr
-  exact hpos.trans_le hbr
-
-
-/-- If a firm uniquely wins a good positive type, the finite rival
-menu set leaves strictly positive slack for a constant deviation. -/
+/-- A strictly relevant firm at a good positive type has a profitable
+constant deviation, whether or not it currently wins the type. -/
 theorem relevant_at_goodType_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
     (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
     (hne : IsNash (bbsPrimitives κ β H h) s)
@@ -244,9 +142,10 @@ theorem interval_relevance_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
       intro θ hθ hgθ
       exact hn ⟨θ,hθ,hgθ⟩
     rw [ae_iff] at hg
-    have hle := measure_mono (μ := μ) hbad
+    have hle : μ (Ioc l u) ≤ μ {θ | ¬ GoodType (bbsPrimitives κ β H h) s θ} :=
+      measure_mono hbad
     rw [hg] at hle
-    exact hpos (le_antisymm hle bot_le)
+    exact hpos (le_antisymm hle (zero_le _))
   obtain ⟨θ,hθ,hgθ⟩ := hex
   exact relevance_goodType_positiveProfit κ β H h s hne hβ hc hh
     n m hmn θ r (hsub hθ) hgθ hr (hrel θ hθ)
@@ -260,12 +159,15 @@ def twoEnvironment : Environment 2 :=
 
 theorem twoCost_zero (q : ℝ) :
     powerCost (twoKappa 0) (exampleBeta 0) q = q ^ (3 : ℕ) := by
-  norm_num [twoKappa,exampleBeta,powerCost,Real.rpow_natCast]
+  have hb : exampleBeta 0 = ((3 : ℕ) : ℝ) := by norm_num [exampleBeta]
+  rw [powerCost, hb, Real.rpow_natCast]
+  norm_num [twoKappa]
 
 theorem twoCost_one (q : ℝ) :
     powerCost (twoKappa 1) (exampleBeta 1) q = q ^ (2 : ℕ) / 2 := by
-  norm_num [twoKappa,exampleBeta,powerCost,Real.rpow_natCast]
-  <;> ring
+  have hb : exampleBeta 1 = ((2 : ℕ) : ℝ) := by norm_num [exampleBeta]
+  rw [powerCost, hb, Real.rpow_natCast]
+  norm_num [twoKappa] <;> ring
 
 /-- Low types: the cubic technology beats every quadratic contract.
 Use q=1/4, and complete the square for the rival. -/
@@ -327,7 +229,6 @@ theorem two_nash_both_positive (s : Profile twoEnvironment)
 end
 end CrossingCostScreening
 
-#print axioms CrossingCostScreening.rival_surplus_bound_positiveProfit
 #print axioms CrossingCostScreening.relevant_at_goodType_positiveProfit
 #print axioms CrossingCostScreening.relevance_goodType_positiveProfit
 #print axioms CrossingCostScreening.interval_relevance_positiveProfit
