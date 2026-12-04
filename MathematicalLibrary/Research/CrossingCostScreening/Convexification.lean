@@ -92,31 +92,29 @@ def constantStrategy {N : ℕ} (E : Environment N) (q t : ℝ)
     · intro θ hθ r hr
       exact le_rfl⟩
 
-/-- A strict improvement in pooled buyer utility by a positive-margin
-constant contract implies strictly positive equilibrium profit. Strict preference
-at θ > 0 persists on a nonempty interval to its left by monotonicity
-of all incumbent utilities. The deviation is profitable on that
-interval and never loss-making elsewhere. -/
-theorem surplus_improvement_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
+/-- A constant contract with a positive margin that strictly beats
+every rival at a positive type implies positive equilibrium profit. -/
+theorem rival_surplus_bound_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
     (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
     (hne : IsNash (bbsPrimitives κ β H h) s)
     (hβ : ∀ i, 1 < β i)
     (hc : ContinuousOn h typeSet) (hh : ∀ θ ∈ typeSet, 0 < h θ)
-    (n j : Fin N) (θ r : ℝ) (hθ : θ ∈ Ioc (0 : ℝ) 1)
-    (hj : j ∈ winningFirms (bbsPrimitives κ β H h) s θ)
+    (n : Fin N) (θ r u : ℝ) (hθ : θ ∈ Ioc (0 : ℝ) 1)
     (hr : 0 ≤ r)
-    (hstrict : surplus (bbsPrimitives κ β H h) (s j).val θ <
-      θ * r - powerCost (κ n) (β n) r) :
+    (hbound : ∀ k : Fin N, k ≠ n →
+      surplus (bbsPrimitives κ β H h) (s k).val θ ≤ u)
+    (hstrict : u < θ * r - powerCost (κ n) (β n) r) :
     0 < expectedProfit (bbsPrimitives κ β H h) s n := by
   let E := bbsPrimitives κ β H h
-  let u := surplus E (s j).val θ
   let c := powerCost (κ n) (β n) r
   change u < θ * r - c at hstrict
   let ε := (θ * r - c - u) / 2
   have hε : 0 < ε := by dsimp [ε]; linarith only [hstrict]
   let p := c + ε
   have hp : 0 < p - c := by dsimp [p]; linarith only [hε]
-  have hmargin : θ * r - p = u + ε := by dsimp [p, ε]; ring
+  have hmargin : θ * r - p = u + ε := by
+    dsimp [p, ε]
+    ring
   let δ := min (θ / 2) (ε / (2 * (r + 1)))
   have hδ : 0 < δ :=
     lt_min (div_pos hθ.1 (by norm_num))
@@ -125,7 +123,9 @@ theorem surplus_improvement_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
   have hδeps : δ ≤ ε / (2 * (r + 1)) := min_le_right _ _
   have hδmul : δ * (2 * (r + 1)) ≤ ε :=
     (le_div_iff₀ (by linarith only [hr] : 0 < 2 * (r + 1))).1 hδeps
-  have hδr : δ * r < ε := by nlinarith only [hδmul,hδ,hε]
+  have hδr : δ * r < ε := by
+    have hprod : 0 ≤ δ * r := mul_nonneg hδ.le hr
+    nlinarith only [hδmul,hδ,hε,hprod]
   have hθtype : θ ∈ typeSet := ⟨hθ.1.le,hθ.2⟩
   let d : Strategy E := constantStrategy E r p hr
   let z : Profile E := deviate s n d
@@ -146,10 +146,10 @@ theorem surplus_improvement_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
     have hx' := hsub hx
     have hmono := surplus_mono E (s k) (show x ∈ typeSet from
       ⟨hx'.1.le,hx'.2⟩) hθtype hx.2
-    have hmax := (winning_iff E s j θ).1 hj k
+    have hmax : surplus E (s k).val θ ≤ u := hbound k hk
     have hleft : (θ - x) * r ≤ δ * r :=
       mul_le_mul_of_nonneg_right (by linarith only [hx.1]) hr
-    linarith only [hmono,hmax,hleft,hδr,hmargin]
+    nlinarith only [hmono,hmax,hleft,hδr,hmargin]
   have hfun (x : ℝ) :
       profitIntegrand E z n x = (p-c) * winningProbability E z n x * h x := by
     unfold profitIntegrand
@@ -176,23 +176,50 @@ theorem surplus_improvement_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
     exact mul_pos hp (hh x ⟨hx'.1.le,hx'.2⟩)
   have hmeasure : volume.restrict (Ioc (0 : ℝ) 1) (Ioc (θ - δ) θ) ≠ 0 := by
     rw [Measure.restrict_apply measurableSet_Ioc, inter_eq_left.mpr hsub, Real.volume_Ioc]
-    exact ne_of_gt (ENNReal.ofReal_pos.mpr (by linarith only [hδ]))
+    have hlength : 0 < θ - (θ - δ) := by linarith only [hδ]
+    exact ne_of_gt (ENNReal.ofReal_pos.mpr hlength)
   have hnezero : volume.restrict (Ioc (0 : ℝ) 1)
       {x | (fun _ : ℝ => (0 : ℝ)) x < profitIntegrand E z n x} ≠ 0 := by
     intro he
-    have hle := measure_mono (μ := volume.restrict (Ioc (0 : ℝ) 1)) hstrictset
+    have hle : volume.restrict (Ioc (0 : ℝ) 1) (Ioc (θ - δ) θ) ≤
+        volume.restrict (Ioc (0 : ℝ) 1)
+          {x | (fun _ : ℝ => (0 : ℝ)) x < profitIntegrand E z n x} :=
+      measure_mono hstrictset
     rw [he] at hle
-    exact hmeasure (le_antisymm hle bot_le)
+    exact hmeasure (le_antisymm hle (zero_le _))
   have hi := profitIntegrable_of_continuous E z n
     (bbs_continuous_combinedValue κ β H h hβ n) hc
   have hzint : IntervalIntegrable (fun _ : ℝ => (0 : ℝ)) volume 0 1 := by simp
   have hs := intervalIntegral.integral_lt_integral_of_ae_le_of_measure_setOfPred_lt_ne_zero
     (by norm_num : (0 : ℝ) ≤ 1) hzint hi hnonneg hnezero
   have hpos : 0 < expectedProfit E z n := by
-    simpa [expectedProfit] using hs
+    change 0 < ∫ x in (0 : ℝ)..1, profitIntegrand E z n x
+    simpa only [intervalIntegral.integral_zero] using hs
   have hbr := hne n d
   change expectedProfit E z n ≤ expectedProfit E s n at hbr
   exact hpos.trans_le hbr
+
+/-- A strict improvement in pooled buyer utility by a positive-margin
+constant contract implies strictly positive equilibrium profit. Strict preference
+at θ > 0 persists on a nonempty interval to its left by monotonicity
+of all incumbent utilities. The deviation is profitable on that
+interval and never loss-making elsewhere. -/
+theorem surplus_improvement_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
+    (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
+    (hne : IsNash (bbsPrimitives κ β H h) s)
+    (hβ : ∀ i, 1 < β i)
+    (hc : ContinuousOn h typeSet) (hh : ∀ θ ∈ typeSet, 0 < h θ)
+    (n j : Fin N) (θ r : ℝ) (hθ : θ ∈ Ioc (0 : ℝ) 1)
+    (hj : j ∈ winningFirms (bbsPrimitives κ β H h) s θ)
+    (hr : 0 ≤ r)
+    (hstrict : surplus (bbsPrimitives κ β H h) (s j).val θ <
+      θ * r - powerCost (κ n) (β n) r) :
+    0 < expectedProfit (bbsPrimitives κ β H h) s n := by
+  apply rival_surplus_bound_positiveProfit κ β H h s hne hβ hc hh n θ r
+    (surplus (bbsPrimitives κ β H h) (s j).val θ) hθ hr
+  · intro k _
+    exact (winning_iff _ s j θ).1 hj k
+  · exact hstrict
 
 /-- Zero expected profit precludes any strict improvement in gross
 match surplus over the pooled equilibrium utility. -/
@@ -292,7 +319,8 @@ theorem zeroIndustryProfit_costSupport {N : ℕ} (κ β : Fin N → ℝ)
   intro j r hr
   have hj := zeroProfit_no_surplus_improvement κ β H h s hne hβ hc hh
     j i θ r hθ hi hr (hz j)
-  rwa [hsurplus, ht] at hj
+  rw [hsurplus, ht] at hj
+  exact hj
 
 /-! ## Explicit obstruction to inferring convexification from PP/NP/IC -/
 
@@ -330,7 +358,10 @@ theorem example_midpoint_gap :
   · norm_num
   · norm_num
   · norm_num
-  · norm_num [exampleKappa,exampleBeta,powerCost,Real.rpow_natCast]
+  · have h0 : exampleBeta 0 = ((3 : ℕ) : ℝ) := by norm_num [exampleBeta]
+    have h1 : exampleBeta 1 = ((2 : ℕ) : ℝ) := by norm_num [exampleBeta]
+    simp only [powerCost, exampleKappa, h0, h1, Real.rpow_natCast, one_mul]
+    norm_num
 
 theorem gapProfile_expectedProfit_zero (i : Fin 2) :
     expectedProfit gapEnvironment gapProfile i = 0 := by
@@ -367,6 +398,7 @@ end CrossingCostScreening
 #print axioms CrossingCostScreening.hasCostSupport_of_linearOptimal
 #print axioms CrossingCostScreening.not_hasCostSupport_of_midpoint_gap
 #print axioms CrossingCostScreening.midpoint_welfare_loss
+#print axioms CrossingCostScreening.rival_surplus_bound_positiveProfit
 #print axioms CrossingCostScreening.surplus_improvement_positiveProfit
 #print axioms CrossingCostScreening.zeroProfit_no_surplus_improvement
 #print axioms CrossingCostScreening.midpoint_gap_positiveProfit
