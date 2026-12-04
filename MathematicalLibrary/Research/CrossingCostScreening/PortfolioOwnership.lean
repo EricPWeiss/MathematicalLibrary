@@ -50,7 +50,12 @@ theorem finitePortfolioCost_le_model (k : ℕ)
   induction k with
   | zero =>
     intro l
-    have hl : l = 0 := Subsingleton.elim _ _
+    have hl : l = 0 := by
+      apply Fin.ext
+      have hb := l.isLt
+      change l.val < 1 at hb
+      change l.val = 0
+      omega
     subst l
     exact le_rfl
   | succ k ih =>
@@ -88,8 +93,7 @@ theorem finitePortfolioCost_continuousOn (k : ℕ)
   | succ k ih =>
     change ContinuousOn (fun q => min (C 0 q)
       (finitePortfolioCost k (fun j => C j.succ) q)) actionSet
-    simpa only [inf_eq_min] using
-      (hC 0).inf (ih (fun j => C j.succ) (fun j => hC j.succ))
+    exact (hC 0).inf (ih (fun j => C j.succ) (fun j => hC j.succ))
 
 theorem portfolioCost_le_model (P : TechnologyPortfolio) (q : ℝ)
     (l : Fin (P.extraModels + 1)) :
