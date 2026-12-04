@@ -229,17 +229,21 @@ theorem disconnected_ownership_example (q : ℝ) (hq : 0 < q) :
   rw [ownerA_cost, ownerB_cost]
   have h1 : q ^ (4 : ℕ) < (3/5 : ℝ) * q ^ (3 : ℕ) ↔ q < (3/5 : ℝ) := by
     rw [show q ^ (4 : ℕ) = q * q ^ (3 : ℕ) by ring]
-    first
-    | exact (mul_lt_mul_right₀ (pow_pos hq 3))
-    | exact (mul_lt_mul_right (pow_pos hq 3))
+    constructor
+    · intro h
+      exact lt_of_mul_lt_mul_right h (pow_nonneg hq.le 3)
+    · intro h
+      exact mul_lt_mul_of_pos_right h (pow_pos hq 3)
   have h2 : (12/25 : ℝ) * q ^ (2 : ℕ) < (3/5 : ℝ) * q ^ (3 : ℕ) ↔
       (4/5 : ℝ) < q := by
     rw [show (3/5 : ℝ) * q ^ (3 : ℕ) = ((3/5 : ℝ) * q) * q ^ (2 : ℕ) by ring]
     have hc : ((12/25 : ℝ) * q ^ (2 : ℕ) < ((3/5 : ℝ) * q) * q ^ (2 : ℕ)) ↔
         (12/25 : ℝ) < (3/5 : ℝ) * q := by
-      first
-      | exact (mul_lt_mul_right₀ (pow_pos hq 2))
-      | exact (mul_lt_mul_right (pow_pos hq 2))
+      constructor
+      · intro h
+        exact lt_of_mul_lt_mul_right h (pow_nonneg hq.le 2)
+      · intro h
+        exact mul_lt_mul_of_pos_right h (pow_pos hq 2)
     rw [hc]
     constructor <;> intro h <;> linarith only [h]
   constructor
@@ -258,17 +262,21 @@ theorem middle_ownership_example (q : ℝ) (hq : 0 < q) :
   rw [ownerA_cost, ownerB_cost]
   have h1 : (3/5 : ℝ) * q ^ (3 : ℕ) < q ^ (4 : ℕ) ↔ (3/5 : ℝ) < q := by
     rw [show q ^ (4 : ℕ) = q * q ^ (3 : ℕ) by ring]
-    first
-    | exact (mul_lt_mul_right₀ (pow_pos hq 3))
-    | exact (mul_lt_mul_right (pow_pos hq 3))
+    constructor
+    · intro h
+      exact lt_of_mul_lt_mul_right h (pow_nonneg hq.le 3)
+    · intro h
+      exact mul_lt_mul_of_pos_right h (pow_pos hq 3)
   have h2 : (3/5 : ℝ) * q ^ (3 : ℕ) < (12/25 : ℝ) * q ^ (2 : ℕ) ↔
       q < (4/5 : ℝ) := by
     rw [show (3/5 : ℝ) * q ^ (3 : ℕ) = ((3/5 : ℝ) * q) * q ^ (2 : ℕ) by ring]
     have hc : (((3/5 : ℝ) * q) * q ^ (2 : ℕ) < (12/25 : ℝ) * q ^ (2 : ℕ)) ↔
         (3/5 : ℝ) * q < (12/25 : ℝ) := by
-      first
-      | exact (mul_lt_mul_right₀ (pow_pos hq 2))
-      | exact (mul_lt_mul_right (pow_pos hq 2))
+      constructor
+      · intro h
+        exact lt_of_mul_lt_mul_right h (pow_nonneg hq.le 2)
+      · intro h
+        exact mul_lt_mul_of_pos_right h (pow_pos hq 2)
     rw [hc]
     constructor <;> intro h <;> linarith only [h]
   constructor
