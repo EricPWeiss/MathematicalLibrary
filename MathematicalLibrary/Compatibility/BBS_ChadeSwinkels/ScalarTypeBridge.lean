@@ -26,15 +26,16 @@ theorem aggregateType_mem_typeSet (w : BuyerType) (σ : ℝ)
     aggregateType w σ ∈ typeSet := by
   have hm : typeMoment w σ ≤ 1 := by
     have hi := transformedType_integrable w σ hσ hw
-    haveI : IsFiniteMeasure taskMeasure :=
-      ⟨by simp [taskMeasure, Measure.restrict_apply, Real.volume_Icc]⟩
+    letI : IsFiniteMeasure taskMeasure :=
+      ⟨by rw [taskMeasure_mass_one]; norm_num⟩
     have hconst : Integrable (fun _ : ℝ => (1 : ℝ)) taskMeasure :=
       integrable_const 1
     have hle := integral_mono hi hconst (transformedType_le_one w σ hσ)
     have hone : (∫ _ : ℝ, (1 : ℝ) ∂taskMeasure) = 1 := by
-      simp [taskMeasure, Measure.restrict_apply, Real.volume_Icc]
-    unfold typeMoment
+      simp [taskMeasure_mass_one]
+    change typeMoment w σ ≤ ∫ _ : ℝ, (1 : ℝ) ∂taskMeasure at hle
     exact hle.trans_eq hone
+  change 0 ≤ aggregateType w σ ∧ aggregateType w σ ≤ 1
   constructor
   · exact Real.rpow_nonneg (typeMoment_nonneg w σ) _
   · unfold aggregateType
@@ -110,14 +111,17 @@ theorem scalarTypeLaw_supported {Ω : Type*} [MeasurableSpace Ω]
   rw [scalarTypeLaw_apply μ w σ hm _ measurableSet_Icc.compl]
   have he : (fun ω => aggregateType (w ω) σ) ⁻¹' typeSetᶜ = ∅ := by
     ext ω
-    simp [aggregateType_mem_typeSet (w ω) σ hσ (hw ω)]
+    have hmem := aggregateType_mem_typeSet (w ω) σ hσ (hw ω)
+    simp only [Set.mem_preimage, Set.mem_compl_iff, Set.mem_empty_iff_false]
+    exact ⟨fun hn => hn hmem, False.elim⟩
   rw [he, measure_empty]
 
 /-- A simple realization of any scalar type by a constant task profile. -/
-def constantBuyer (θ : UnitInterval) : BuyerType := fun _ => θ
+def constantBuyer (θ : BBS2026.UnitInterval) : BuyerType := fun _ => θ
 
-theorem constantBuyer_measurable (θ : UnitInterval) :
+theorem constantBuyer_measurable (θ : BBS2026.UnitInterval) :
     MeasurableBuyer (constantBuyer θ) := by
+  classical
   unfold MeasurableBuyer
   have he : taskValue (constantBuyer θ) =
       (Icc (0 : ℝ) 1).indicator (fun _ => θ.val) := by
@@ -128,7 +132,7 @@ theorem constantBuyer_measurable (θ : UnitInterval) :
   rw [he]
   exact (measurable_const.indicator measurableSet_Icc).aemeasurable
 
-theorem aggregateType_constantBuyer (θ : UnitInterval) (σ : ℝ)
+theorem aggregateType_constantBuyer (θ : BBS2026.UnitInterval) (σ : ℝ)
     (hσ : ValidSigma σ) : aggregateType (constantBuyer θ) σ = θ.val := by
   have he : typeMoment (constantBuyer θ) σ =
       Real.rpow θ.val (aggregationExponent σ) := by
@@ -141,7 +145,7 @@ theorem aggregateType_constantBuyer (θ : UnitInterval) (σ : ℝ)
           measurableSet_Icc] with x hx
         have hx' : 0 ≤ x ∧ x ≤ 1 := hx
         simp [taskValue, constantBuyer, hx']
-      _ = _ := by simp [taskMeasure, Measure.restrict_apply, Real.volume_Icc]
+      _ = _ := by simp [taskMeasure_mass_one]
   unfold aggregateType
   rw [he, ← Real.rpow_mul θ.property.1]
   have hp : aggregationExponent σ * (1 - σ) = 1 := by
@@ -150,10 +154,12 @@ theorem aggregateType_constantBuyer (θ : UnitInterval) (σ : ℝ)
   rw [hp, Real.rpow_one]
 
 /-- Any law of [0,1]-valued scalar types can be represented exactly
-by the corresponding population of constant task profiles. This
-is a realization result, not a density theorem for arbitrary buyers. -/
+by the corresponding population of constant task profiles (for a measurable
+scalar type map). The equality of Lean pushforwards itself also holds
+without measurability, but is then not a claim about a probability law.
+This is a realization result, not a density theorem for arbitrary buyers. -/
 theorem scalarTypeLaw_constantBuyers {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) (θ : Ω → UnitInterval) (σ : ℝ)
+    (μ : Measure Ω) (θ : Ω → BBS2026.UnitInterval) (σ : ℝ)
     (hσ : ValidSigma σ) :
     scalarTypeLaw μ (fun ω => constantBuyer (θ ω)) σ =
       Measure.map (fun ω => (θ ω).val) μ := by
