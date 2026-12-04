@@ -124,3 +124,41 @@ Any winning deviation must satisfy θq−t≥θ²/2, hence
 t−q²/2≤−(q−θ)²/2≤0. Thus no unilateral deviation is profitable.
 This is a genuine symmetric-game equilibrium, NOT a non-vacuity
 witness for the strict heterogeneous-exponent extension.
+
+## Portfolio ownership extension (draft, separate build)
+
+`PortfolioOwnership.lean` introduces a nonempty finite technology
+portfolio for each strategic owner. The cost frontier is a recursive
+finite minimum, proved attained and continuous whenever each model's
+cost is continuous on the action domain. This is the scalar reduced
+exclusive-contract game: we do not model complementarities across
+models or unrestricted purchasing from multiple providers.
+
+The existing generic PP, NP and pooled IC results apply to the
+owner-indexed environment. Cost efficiency and rent bounds compare
+distinct owners, not different models of the same owner.
+`portfolio_technology_efficiency` shows that a winning owner at a
+good type has a model attaining the industry-wide minimum.
+
+Example: A owns q^4 and (12/25)q^2; B owns (3/5)q^3.
+For q>0 the strict cost-efficient owner is A exactly on
+(0,3/5) union (4/5,infinity) and B exactly on (3/5,4/5).
+Neither owner ordering satisfies positive single crossing.
+On the Nash good set, positive winning qualities of A must lie
+in the weak outer regions, and those of B in [3/5,4/5].
+This establishes disconnected technological eligibility, not that
+the three segments are all occupied in a Nash equilibrium.
+The coefficients are illustrative, not empirical LLM estimates.
+
+Source relationship: BBS Lemma 3 / Eq. (21); CS Section 3 and
+Section 4.1.1–3, with common ownership in Section 5.3.4 as a
+comparison. This is EXT rather than REP. The module assumes
+least-cost single-model implementation of each scalar quality.
+No new axioms or proof placeholders have been added. All public
+results have explicit axiom audits; compiler verification is pending.
+
+Build independently of the newer convexification/case modules:
+
+```powershell
+lake build "+MathematicalLibrary.Research.CrossingCostScreening.PortfolioOwnership"
+```
