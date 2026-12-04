@@ -46,13 +46,17 @@ def portfolioCost (P : TechnologyPortfolio) (q : ℝ) : ℝ :=
 theorem finitePortfolioCost_le_model (k : ℕ)
     (C : Fin (k + 1) → ℝ → ℝ) (q : ℝ) (l : Fin (k + 1)) :
     finitePortfolioCost k C q ≤ C l q := by
+  revert l
   induction k with
   | zero =>
+    intro l
     have hl : l = 0 := Subsingleton.elim _ _
     subst l
     exact le_rfl
   | succ k ih =>
-    refine Fin.cases (motive := fun m => finitePortfolioCost (k + 1) C q ≤ C m q) ?_ (fun j => ?_) l
+    intro l
+    refine Fin.cases (motive := fun m => finitePortfolioCost (k + 1) C q ≤ C m q)
+      ?_ (fun j => ?_) l
     · change min (C 0 q) (finitePortfolioCost k (fun j => C j.succ) q) ≤ C 0 q
       exact min_le_left _ _
     · change min (C 0 q) (finitePortfolioCost k (fun j => C j.succ) q) ≤ C j.succ q
@@ -200,9 +204,18 @@ def ownerBPortfolio : TechnologyPortfolio where
 def exampleOwnership : Fin 2 → TechnologyPortfolio :=
   fun i => if i = 0 then ownerAPortfolio else ownerBPortfolio
 
+theorem exampleOwnership_A : exampleOwnership (0 : Fin 2) = ownerAPortfolio := by
+  simp [exampleOwnership]
+
+theorem exampleOwnership_B : exampleOwnership (1 : Fin 2) = ownerBPortfolio := by
+  have h : (1 : Fin 2) ≠ 0 := by decide
+  simp [exampleOwnership, h]
+
 theorem ownerA_cost (q : ℝ) :
     portfolioCost ownerAPortfolio q = min (q ^ (4 : ℕ)) ((12/25 : ℝ) * q ^ (2 : ℕ)) := by
-  rfl
+  first
+  | rfl
+  | simp [portfolioCost, finitePortfolioCost, ownerAPortfolio]
 
 theorem ownerB_cost (q : ℝ) :
     portfolioCost ownerBPortfolio q = (3/5 : ℝ) * q ^ (3 : ℕ) := by
@@ -216,11 +229,18 @@ theorem disconnected_ownership_example (q : ℝ) (hq : 0 < q) :
   rw [ownerA_cost, ownerB_cost]
   have h1 : q ^ (4 : ℕ) < (3/5 : ℝ) * q ^ (3 : ℕ) ↔ q < (3/5 : ℝ) := by
     rw [show q ^ (4 : ℕ) = q * q ^ (3 : ℕ) by ring]
-    exact mul_lt_mul_right (pow_pos hq 3)
+    first
+    | exact (mul_lt_mul_right₀ (pow_pos hq 3))
+    | exact (mul_lt_mul_right (pow_pos hq 3))
   have h2 : (12/25 : ℝ) * q ^ (2 : ℕ) < (3/5 : ℝ) * q ^ (3 : ℕ) ↔
       (4/5 : ℝ) < q := by
-    rw [show (3/5 : ℝ) * q ^ (3 : ℕ) = ((3/5 : ℝ) * q) * q ^ (2 : ℕ) by ring,
-      mul_lt_mul_right (pow_pos hq 2)]
+    rw [show (3/5 : ℝ) * q ^ (3 : ℕ) = ((3/5 : ℝ) * q) * q ^ (2 : ℕ) by ring]
+    have hc : ((12/25 : ℝ) * q ^ (2 : ℕ) < ((3/5 : ℝ) * q) * q ^ (2 : ℕ)) ↔
+        (12/25 : ℝ) < (3/5 : ℝ) * q := by
+      first
+      | exact (mul_lt_mul_right₀ (pow_pos hq 2))
+      | exact (mul_lt_mul_right (pow_pos hq 2))
+    rw [hc]
     constructor <;> intro h <;> linarith only [h]
   constructor
   · intro hm
@@ -238,11 +258,18 @@ theorem middle_ownership_example (q : ℝ) (hq : 0 < q) :
   rw [ownerA_cost, ownerB_cost]
   have h1 : (3/5 : ℝ) * q ^ (3 : ℕ) < q ^ (4 : ℕ) ↔ (3/5 : ℝ) < q := by
     rw [show q ^ (4 : ℕ) = q * q ^ (3 : ℕ) by ring]
-    exact mul_lt_mul_right (pow_pos hq 3)
+    first
+    | exact (mul_lt_mul_right₀ (pow_pos hq 3))
+    | exact (mul_lt_mul_right (pow_pos hq 3))
   have h2 : (3/5 : ℝ) * q ^ (3 : ℕ) < (12/25 : ℝ) * q ^ (2 : ℕ) ↔
       q < (4/5 : ℝ) := by
-    rw [show (3/5 : ℝ) * q ^ (3 : ℕ) = ((3/5 : ℝ) * q) * q ^ (2 : ℕ) by ring,
-      mul_lt_mul_right (pow_pos hq 2)]
+    rw [show (3/5 : ℝ) * q ^ (3 : ℕ) = ((3/5 : ℝ) * q) * q ^ (2 : ℕ) by ring]
+    have hc : (((3/5 : ℝ) * q) * q ^ (2 : ℕ) < (12/25 : ℝ) * q ^ (2 : ℕ)) ↔
+        (3/5 : ℝ) * q < (12/25 : ℝ) := by
+      first
+      | exact (mul_lt_mul_right₀ (pow_pos hq 2))
+      | exact (mul_lt_mul_right (pow_pos hq 2))
+    rw [hc]
     constructor <;> intro h <;> linarith only [h]
   constructor
   · intro h
@@ -250,6 +277,16 @@ theorem middle_ownership_example (q : ℝ) (hq : 0 < q) :
       h2.mp (lt_of_lt_of_le h (min_le_right _ _))⟩
   · intro h
     exact lt_min (h1.mpr h.1) (h2.mpr h.2)
+
+/-- Edge cases excluded by the strict positive-quality comparisons:
+both owners cost zero at zero, and tie exactly at the two cutoffs.
+Each equality is verified using rational arithmetic. -/
+theorem example_boundary_cost_ties :
+    portfolioCost ownerAPortfolio 0 = 0 ∧
+    portfolioCost ownerBPortfolio 0 = 0 ∧
+    portfolioCost ownerAPortfolio (3/5) = portfolioCost ownerBPortfolio (3/5) ∧
+    portfolioCost ownerAPortfolio (4/5) = portfolioCost ownerBPortfolio (4/5) := by
+  norm_num [ownerA_cost, ownerB_cost, min_def]
 
 /-- A positive single crossing ordering of the two owners fails:
 B is cheaper at 7/10, but A is cheaper at 9/10. -/
@@ -262,11 +299,11 @@ theorem ownership_singleCrossing_fails (H h : ℝ → ℝ) :
     (Or.inr (by norm_num))
   have hv : (portfolioEnvironment exampleOwnership H h).V 0 (7/10) ≤
       (portfolioEnvironment exampleOwnership H h).V 1 (7/10) := by
-    change -portfolioCost ownerAPortfolio (7/10) ≤ -portfolioCost ownerBPortfolio (7/10)
+    simp only [portfolioEnvironment, exampleOwnership_A, exampleOwnership_B]
     linarith only [hm]
   have hs := hsc (0 : Fin 2) (1 : Fin 2) (by decide)
     (7/10) (9/10) (by norm_num) (by norm_num) hv
-  change -portfolioCost ownerAPortfolio (9/10) < -portfolioCost ownerBPortfolio (9/10) at hs
+  simp only [portfolioEnvironment, exampleOwnership_A, exampleOwnership_B] at hs
   linarith only [hs, ha]
 
 /-- The other ordering fails as well: A is cheaper at 1/2, but
@@ -293,11 +330,13 @@ theorem example_winner_A_regions (H h : ℝ → ℝ)
     (s 0).val.action θ ≤ (3/5 : ℝ) ∨ (4/5 : ℝ) ≤ (s 0).val.action θ := by
   have he := portfolio_cost_efficiency exampleOwnership H h s θ hg
     (0 : Fin 2) (1 : Fin 2) hi
-  change portfolioCost ownerAPortfolio ((s 0).val.action θ) ≤
-    portfolioCost ownerBPortfolio ((s 0).val.action θ) at he
-  by_contra hn
-  push_neg at hn
-  exact (not_lt_of_ge he) ((middle_ownership_example _ hq).2 hn)
+  rw [exampleOwnership_A, exampleOwnership_B] at he
+  by_cases hl : (s 0).val.action θ ≤ (3/5 : ℝ)
+  · exact Or.inl hl
+  · apply Or.inr
+    by_contra hr
+    exact (not_lt_of_ge he) ((middle_ownership_example _ hq).2
+      ⟨lt_of_not_ge hl, lt_of_not_ge hr⟩)
 
 theorem example_winner_B_regions (H h : ℝ → ℝ)
     (s : Profile (portfolioEnvironment exampleOwnership H h))
@@ -307,8 +346,7 @@ theorem example_winner_B_regions (H h : ℝ → ℝ)
     (3/5 : ℝ) ≤ (s 1).val.action θ ∧ (s 1).val.action θ ≤ (4/5 : ℝ) := by
   have he := portfolio_cost_efficiency exampleOwnership H h s θ hg
     (1 : Fin 2) (0 : Fin 2) hi
-  change portfolioCost ownerBPortfolio ((s 1).val.action θ) ≤
-    portfolioCost ownerAPortfolio ((s 1).val.action θ) at he
+  rw [exampleOwnership_B, exampleOwnership_A] at he
   constructor
   · by_contra hn
     exact (not_lt_of_ge he) ((disconnected_ownership_example _ hq).2
@@ -340,3 +378,6 @@ end CrossingCostScreening
 #print axioms CrossingCostScreening.reverse_ownership_singleCrossing_fails
 #print axioms CrossingCostScreening.example_winner_A_regions
 #print axioms CrossingCostScreening.example_winner_B_regions
+#print axioms CrossingCostScreening.exampleOwnership_A
+#print axioms CrossingCostScreening.exampleOwnership_B
+#print axioms CrossingCostScreening.example_boundary_cost_ties
