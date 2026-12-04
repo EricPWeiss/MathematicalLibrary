@@ -360,7 +360,8 @@ theorem example_midpoint_gap :
   · norm_num
   · have h0 : exampleBeta 0 = ((3 : ℕ) : ℝ) := by norm_num [exampleBeta]
     have h1 : exampleBeta 1 = ((2 : ℕ) : ℝ) := by norm_num [exampleBeta]
-    norm_num [powerCost, exampleKappa, h0, h1, Real.rpow_natCast]
+    simp only [powerCost, exampleKappa, h0, h1, Real.rpow_natCast, one_mul] <;>
+      norm_num
 
 theorem gapProfile_expectedProfit_zero (i : Fin 2) :
     expectedProfit gapEnvironment gapProfile i = 0 := by
