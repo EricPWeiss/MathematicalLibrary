@@ -27,12 +27,12 @@ theorem aggregateType_mem_typeSet (w : BuyerType) (σ : ℝ)
   have hm : typeMoment w σ ≤ 1 := by
     have hi := transformedType_integrable w σ hσ hw
     letI : IsFiniteMeasure taskMeasure :=
-      ⟨by simp [taskMeasure_mass_one]⟩
+      ⟨by simp [Measure.real, taskMeasure_mass_one]⟩
     have hconst : Integrable (fun _ : ℝ => (1 : ℝ)) taskMeasure :=
       integrable_const 1
     have hle := integral_mono hi hconst (transformedType_le_one w σ hσ)
     have hone : (∫ _ : ℝ, (1 : ℝ) ∂taskMeasure) = 1 := by
-      simp [taskMeasure_mass_one]
+      simp [Measure.real, taskMeasure_mass_one]
     change typeMoment w σ ≤ ∫ _ : ℝ, (1 : ℝ) ∂taskMeasure at hle
     exact hle.trans_eq hone
   change 0 ≤ aggregateType w σ ∧ aggregateType w σ ≤ 1
@@ -108,7 +108,10 @@ theorem scalarTypeLaw_supported {Ω : Type*} [MeasurableSpace Ω]
     (hσ : ValidSigma σ) (hw : ∀ ω, MeasurableBuyer (w ω))
     (hm : Measurable (fun ω => aggregateType (w ω) σ)) :
     scalarTypeLaw μ w σ typeSetᶜ = 0 := by
-  rw [scalarTypeLaw_apply μ w σ hm _ measurableSet_Icc.compl]
+  have hA : MeasurableSet (typeSetᶜ : Set ℝ) := by
+    unfold typeSet
+    exact measurableSet_Icc.compl
+  rw [scalarTypeLaw_apply μ w σ hm (typeSetᶜ) hA]
   have he : (fun ω => aggregateType (w ω) σ) ⁻¹' typeSetᶜ = ∅ := by
     ext ω
     have hmem := aggregateType_mem_typeSet (w ω) σ hσ (hw ω)
@@ -145,9 +148,11 @@ theorem aggregateType_constantBuyer (θ : BBS2026.UnitInterval) (σ : ℝ)
           measurableSet_Icc] with x hx
         have hx' : 0 ≤ x ∧ x ≤ 1 := hx
         simp [taskValue, constantBuyer, hx']
-      _ = _ := by simp [taskMeasure_mass_one]
+      _ = _ := by simp [Measure.real, taskMeasure_mass_one]
   unfold aggregateType
-  rw [he, ← Real.rpow_mul θ.property.1]
+  rw [he]
+  change (θ.val ^ aggregationExponent σ) ^ (1 - σ) = θ.val
+  rw [← Real.rpow_mul θ.property.1]
   have hp : aggregationExponent σ * (1 - σ) = 1 := by
     unfold aggregationExponent
     exact div_mul_cancel₀ 1 (ne_of_gt (sub_pos.mpr hσ.2))
