@@ -27,7 +27,7 @@ theorem aggregateType_mem_typeSet (w : BuyerType) (σ : ℝ)
   have hm : typeMoment w σ ≤ 1 := by
     have hi := transformedType_integrable w σ hσ hw
     letI : IsFiniteMeasure taskMeasure :=
-      ⟨by rw [taskMeasure_mass_one]; norm_num⟩
+      ⟨by simp [taskMeasure_mass_one]⟩
     have hconst : Integrable (fun _ : ℝ => (1 : ℝ)) taskMeasure :=
       integrable_const 1
     have hle := integral_mono hi hconst (transformedType_le_one w σ hσ)
@@ -112,7 +112,7 @@ theorem scalarTypeLaw_supported {Ω : Type*} [MeasurableSpace Ω]
   have he : (fun ω => aggregateType (w ω) σ) ⁻¹' typeSetᶜ = ∅ := by
     ext ω
     have hmem := aggregateType_mem_typeSet (w ω) σ hσ (hw ω)
-    simp only [Set.mem_preimage, Set.mem_compl_iff, Set.mem_empty_iff_false]
+    change (¬ aggregateType (w ω) σ ∈ typeSet) ↔ False
     exact ⟨fun hn => hn hmem, False.elim⟩
   rw [he, measure_empty]
 
