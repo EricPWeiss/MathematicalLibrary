@@ -88,7 +88,8 @@ theorem finitePortfolioCost_continuousOn (k : ℕ)
   | succ k ih =>
     change ContinuousOn (fun q => min (C 0 q)
       (finitePortfolioCost k (fun j => C j.succ) q)) actionSet
-    exact (hC 0).min (ih (fun j => C j.succ) (fun j => hC j.succ))
+    simpa only [inf_eq_min] using
+      (hC 0).inf (ih (fun j => C j.succ) (fun j => hC j.succ))
 
 theorem portfolioCost_le_model (P : TechnologyPortfolio) (q : ℝ)
     (l : Fin (P.extraModels + 1)) :
