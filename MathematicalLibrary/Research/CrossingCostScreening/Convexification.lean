@@ -92,12 +92,12 @@ def constantStrategy {N : ℕ} (E : Environment N) (q t : ℝ)
     · intro θ hθ r hr
       exact le_rfl⟩
 
-/-- A zero-expected-profit firm cannot strictly improve pooled buyer
-utility with a positive-margin constant contract. Strict preference
+/-- A strict improvement in pooled buyer utility by a positive-margin
+constant contract implies strictly positive equilibrium profit. Strict preference
 at θ > 0 persists on a nonempty interval to its left by monotonicity
 of all incumbent utilities. The deviation is profitable on that
 interval and never loss-making elsewhere. -/
-theorem zeroProfit_no_surplus_improvement {N : ℕ} (κ β : Fin N → ℝ)
+theorem surplus_improvement_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
     (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
     (hne : IsNash (bbsPrimitives κ β H h) s)
     (hβ : ∀ i, 1 < β i)
@@ -105,16 +105,15 @@ theorem zeroProfit_no_surplus_improvement {N : ℕ} (κ β : Fin N → ℝ)
     (n j : Fin N) (θ r : ℝ) (hθ : θ ∈ Ioc (0 : ℝ) 1)
     (hj : j ∈ winningFirms (bbsPrimitives κ β H h) s θ)
     (hr : 0 ≤ r)
-    (hz : expectedProfit (bbsPrimitives κ β H h) s n = 0) :
-    θ * r - powerCost (κ n) (β n) r ≤
-      surplus (bbsPrimitives κ β H h) (s j).val θ := by
+    (hstrict : surplus (bbsPrimitives κ β H h) (s j).val θ <
+      θ * r - powerCost (κ n) (β n) r) :
+    0 < expectedProfit (bbsPrimitives κ β H h) s n := by
   let E := bbsPrimitives κ β H h
   let u := surplus E (s j).val θ
   let c := powerCost (κ n) (β n) r
-  change θ * r - c ≤ u
-  by_contra hn
+  change u < θ * r - c at hstrict
   let ε := (θ * r - c - u) / 2
-  have hε : 0 < ε := by dsimp [ε]; linarith only [lt_of_not_ge hn]
+  have hε : 0 < ε := by dsimp [ε]; linarith only [hstrict]
   let p := c + ε
   have hp : 0 < p - c := by dsimp [p]; linarith only [hε]
   have hmargin : θ * r - p = u + ε := by dsimp [p, ε]; ring
@@ -193,7 +192,68 @@ theorem zeroProfit_no_surplus_improvement {N : ℕ} (κ β : Fin N → ℝ)
     simpa [expectedProfit] using hs
   have hbr := hne n d
   change expectedProfit E z n ≤ expectedProfit E s n at hbr
-  linarith only [hpos,hbr,hz]
+  exact hpos.trans_le hbr
+
+/-- Zero expected profit precludes any strict improvement in gross
+match surplus over the pooled equilibrium utility. -/
+theorem zeroProfit_no_surplus_improvement {N : ℕ} (κ β : Fin N → ℝ)
+    (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
+    (hne : IsNash (bbsPrimitives κ β H h) s)
+    (hβ : ∀ i, 1 < β i)
+    (hc : ContinuousOn h typeSet) (hh : ∀ θ ∈ typeSet, 0 < h θ)
+    (n j : Fin N) (θ r : ℝ) (hθ : θ ∈ Ioc (0 : ℝ) 1)
+    (hj : j ∈ winningFirms (bbsPrimitives κ β H h) s θ)
+    (hr : 0 ≤ r)
+    (hz : expectedProfit (bbsPrimitives κ β H h) s n = 0) :
+    θ * r - powerCost (κ n) (β n) r ≤
+      surplus (bbsPrimitives κ β H h) (s j).val θ := by
+  by_contra hn
+  have hp := surplus_improvement_positiveProfit κ β H h s hne hβ hc hh
+    n j θ r hθ hj hr (lt_of_not_ge hn)
+  linarith only [hp,hz]
+
+/-- Competitive implication of a strict chord gap: at least one of
+the two alternative providers must earn strictly positive expected
+profit. No full equilibrium characterization or existence assertion
+is needed. The chosen contract has nonnegative incumbent profit. -/
+theorem midpoint_gap_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
+    (H h : ℝ → ℝ) (s : Profile (bbsPrimitives κ β H h))
+    (hne : IsNash (bbsPrimitives κ β H h) s)
+    (hβ : ∀ i, 1 < β i)
+    (hc : ContinuousOn h typeSet) (hh : ∀ θ ∈ typeSet, 0 < h θ)
+    (θ : ℝ) (hθ : θ ∈ Ioc (0 : ℝ) 1)
+    (hg : GoodType (bbsPrimitives κ β H h) s θ)
+    (k i j : Fin N) (hk : k ∈ winningFirms (bbsPrimitives κ β H h) s θ)
+    (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hmid : a + b = 2 * (s k).val.action θ)
+    (hgap : powerCost (κ i) (β i) a + powerCost (κ j) (β j) b <
+      2 * powerCost (κ k) (β k) ((s k).val.action θ)) :
+    0 < expectedProfit (bbsPrimitives κ β H h) s i ∨
+    0 < expectedProfit (bbsPrimitives κ β H h) s j := by
+  let q := (s k).val.action θ
+  let c := powerCost (κ k) (β k) q
+  let t := (s k).val.transfer θ
+  have hp := hg.2.1 k hk
+  unfold transactionProfit at hp
+  rw [firmPayoff_eq] at hp
+  change 0 ≤ t - c at hp
+  have hu : surplus (bbsPrimitives κ β H h) (s k).val θ = θ * q - t :=
+    buyerPayoff_eq κ β H h q θ t
+  have hw := midpoint_welfare_loss κ β i j a b q c θ hmid
+  change powerCost (κ i) (β i) a + powerCost (κ j) (β j) b < 2 * c at hgap
+  have hstrict : surplus (bbsPrimitives κ β H h) (s k).val θ <
+      max (θ * a - powerCost (κ i) (β i) a)
+        (θ * b - powerCost (κ j) (β j) b) := by
+    rw [hu]
+    linarith only [hp,hw,hgap]
+  rcases le_total (θ * a - powerCost (κ i) (β i) a)
+      (θ * b - powerCost (κ j) (β j) b) with hle | hle
+  · rw [max_eq_right hle] at hstrict
+    exact Or.inr (surplus_improvement_positiveProfit κ β H h s hne hβ hc hh
+      j k θ b hθ hk hb hstrict)
+  · rw [max_eq_left hle] at hstrict
+    exact Or.inl (surplus_improvement_positiveProfit κ β H h s hne hβ hc hh
+      i k θ a hθ hk ha hstrict)
 
 /-- A genuine conditional Nash convexification theorem. If all firms
 earn zero expected profit, every winning contract at a good positive
@@ -307,7 +367,9 @@ end CrossingCostScreening
 #print axioms CrossingCostScreening.hasCostSupport_of_linearOptimal
 #print axioms CrossingCostScreening.not_hasCostSupport_of_midpoint_gap
 #print axioms CrossingCostScreening.midpoint_welfare_loss
+#print axioms CrossingCostScreening.surplus_improvement_positiveProfit
 #print axioms CrossingCostScreening.zeroProfit_no_surplus_improvement
+#print axioms CrossingCostScreening.midpoint_gap_positiveProfit
 #print axioms CrossingCostScreening.zeroIndustryProfit_costSupport
 #print axioms CrossingCostScreening.gapProfile_transactionProfit_zero
 #print axioms CrossingCostScreening.gapProfile_goodType
