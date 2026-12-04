@@ -149,6 +149,20 @@ theorem aggregateType_constantBuyer (θ : UnitInterval) (σ : ℝ)
     exact div_mul_cancel₀ 1 (ne_of_gt (sub_pos.mpr hσ.2))
   rw [hp, Real.rpow_one]
 
+/-- Any law of [0,1]-valued scalar types can be represented exactly
+by the corresponding population of constant task profiles. This
+is a realization result, not a density theorem for arbitrary buyers. -/
+theorem scalarTypeLaw_constantBuyers {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (θ : Ω → UnitInterval) (σ : ℝ)
+    (hσ : ValidSigma σ) :
+    scalarTypeLaw μ (fun ω => constantBuyer (θ ω)) σ =
+      Measure.map (fun ω => (θ ω).val) μ := by
+  have he : (fun ω => aggregateType (constantBuyer (θ ω)) σ) =
+      fun ω => (θ ω).val :=
+    funext (fun ω => aggregateType_constantBuyer (θ ω) σ hσ)
+  unfold scalarTypeLaw
+  rw [he]
+
 end
 end BBSChadeSwinkels
 
@@ -159,3 +173,5 @@ end BBSChadeSwinkels
 #print axioms BBSChadeSwinkels.scalarTypeLaw_supported
 #print axioms BBSChadeSwinkels.constantBuyer_measurable
 #print axioms BBSChadeSwinkels.aggregateType_constantBuyer
+
+#print axioms BBSChadeSwinkels.scalarTypeLaw_constantBuyers
