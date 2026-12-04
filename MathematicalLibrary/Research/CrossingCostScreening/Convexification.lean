@@ -186,7 +186,7 @@ theorem rival_surplus_bound_positiveProfit {N : ℕ} (κ β : Fin N → ℝ)
           {x | (fun _ : ℝ => (0 : ℝ)) x < profitIntegrand E z n x} :=
       measure_mono hstrictset
     rw [he] at hle
-    exact hmeasure (le_antisymm hle (zero_le _))
+    exact hmeasure (le_antisymm hle bot_le)
   have hi := profitIntegrable_of_continuous E z n
     (bbs_continuous_combinedValue κ β H h hβ n) hc
   have hzint : IntervalIntegrable (fun _ : ℝ => (0 : ℝ)) volume 0 1 := by simp
