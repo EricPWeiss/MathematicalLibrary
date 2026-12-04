@@ -282,6 +282,42 @@ theorem reverse_ownership_singleCrossing_fails :
     ⟨by norm_num, by norm_num⟩
   exact (not_lt_of_ge hm.le) (hsc (1/2) (7/10) (by norm_num) (by norm_num) ha.le)
 
+/-- In a Nash profile (on its good set), A cannot serve the strict
+middle-cost region and B cannot serve either strict outer region.
+The inequalities allow ties at the two boundary qualities. -/
+theorem example_winner_A_regions (H h : ℝ → ℝ)
+    (s : Profile (portfolioEnvironment exampleOwnership H h))
+    (θ : ℝ) (hg : GoodType (portfolioEnvironment exampleOwnership H h) s θ)
+    (hi : (0 : Fin 2) ∈ winningFirms (portfolioEnvironment exampleOwnership H h) s θ)
+    (hq : 0 < (s 0).val.action θ) :
+    (s 0).val.action θ ≤ (3/5 : ℝ) ∨ (4/5 : ℝ) ≤ (s 0).val.action θ := by
+  have he := portfolio_cost_efficiency exampleOwnership H h s θ hg
+    (0 : Fin 2) (1 : Fin 2) hi
+  change portfolioCost ownerAPortfolio ((s 0).val.action θ) ≤
+    portfolioCost ownerBPortfolio ((s 0).val.action θ) at he
+  by_contra hn
+  push_neg at hn
+  exact (not_lt_of_ge he) ((middle_ownership_example _ hq).2 hn)
+
+theorem example_winner_B_regions (H h : ℝ → ℝ)
+    (s : Profile (portfolioEnvironment exampleOwnership H h))
+    (θ : ℝ) (hg : GoodType (portfolioEnvironment exampleOwnership H h) s θ)
+    (hi : (1 : Fin 2) ∈ winningFirms (portfolioEnvironment exampleOwnership H h) s θ)
+    (hq : 0 < (s 1).val.action θ) :
+    (3/5 : ℝ) ≤ (s 1).val.action θ ∧ (s 1).val.action θ ≤ (4/5 : ℝ) := by
+  have he := portfolio_cost_efficiency exampleOwnership H h s θ hg
+    (1 : Fin 2) (0 : Fin 2) hi
+  change portfolioCost ownerBPortfolio ((s 1).val.action θ) ≤
+    portfolioCost ownerAPortfolio ((s 1).val.action θ) at he
+  constructor
+  · by_contra hn
+    exact (not_lt_of_ge he) ((disconnected_ownership_example _ hq).2
+      (Or.inl (lt_of_not_ge hn)))
+  · by_contra hn
+    exact (not_lt_of_ge he) ((disconnected_ownership_example _ hq).2
+      (Or.inr (lt_of_not_ge hn)))
+
+
 end
 end CrossingCostScreening
 
@@ -302,3 +338,5 @@ end CrossingCostScreening
 #print axioms CrossingCostScreening.middle_ownership_example
 #print axioms CrossingCostScreening.ownership_singleCrossing_fails
 #print axioms CrossingCostScreening.reverse_ownership_singleCrossing_fails
+#print axioms CrossingCostScreening.example_winner_A_regions
+#print axioms CrossingCostScreening.example_winner_B_regions
