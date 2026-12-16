@@ -84,7 +84,7 @@ open scoped Classical in
 def placeLast (L : Rank n) (x y : Fin n) (u : Fin m → Prop) : Reports m n :=
   fun j => if u j then lastTwo L x y else lastTwo L y x
 
-private theorem placeLast_order (h : x ≠ y) (L : Rank n) (P : Reports m n) (j : Fin m) :
+theorem placeLast_order (h : x ≠ y) (L : Rank n) (P : Reports m n) (j : Fin m) :
     P j x < P j y ↔ placeLast L x y (comparisons P x y) j x <
       placeLast L x y (comparisons P x y) j y := by
   unfold placeLast comparisons
